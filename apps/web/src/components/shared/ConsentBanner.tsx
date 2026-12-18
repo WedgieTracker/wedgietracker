@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "~/components/shared/HoverLink";
+import {
+  browserTimeZone,
+  isConsentRequiredTimeZone,
+} from "~/lib/consent-region";
 
 function gtag(...args: unknown[]) {
   window.dataLayer = window.dataLayer || [];
@@ -18,22 +22,18 @@ function updateConsent(granted: boolean) {
   });
 }
 
-interface ConsentBannerProps {
-  requiresConsent: boolean;
-}
-
-export default function ConsentBanner({ requiresConsent }: ConsentBannerProps) {
+export default function ConsentBanner() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Banner only renders in regions that legally require explicit opt-in.
-    // Elsewhere, defaults are 'granted' via the head script (layout.tsx).
-    if (!requiresConsent) return;
+    // Banner only shows in regions that legally require explicit opt-in, judged from the
+    // browser's time zone. Elsewhere, defaults are 'granted' via the head script (layout.tsx).
+    if (!isConsentRequiredTimeZone(browserTimeZone())) return;
     const consent = localStorage.getItem("cookieConsent");
     if (!consent) {
       setIsVisible(true);
     }
-  }, [requiresConsent]);
+  }, []);
 
   const handleAccept = () => {
     localStorage.setItem("cookieConsent", "accepted");

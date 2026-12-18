@@ -1,12 +1,11 @@
 import "~/styles/globals.css";
-import { Suspense } from "react";
 import { Inter, Shrikhand } from "next/font/google";
 import { TRPCReactProvider } from "~/trpc/react";
 import { Toaster } from "~/components/ui/toaster";
 import { defaultMetadata } from "~/config/metadata";
 import { GoogleTagManager } from "@next/third-parties/google";
 
-import ConsentBannerGeo from "~/components/shared/ConsentBannerGeo";
+import ConsentBanner from "~/components/shared/ConsentBanner";
 import { CONSENT_REQUIRED_REGIONS } from "~/lib/consent-region";
 
 // The italic is loaded too, so the heavy italic numbers use Inter's drawn
@@ -112,9 +111,7 @@ export default function RootLayout({
           {children}
           <Toaster />
 
-          <Suspense fallback={null}>
-            <ConsentBannerGeo />
-          </Suspense>
+          <ConsentBanner />
         </TRPCReactProvider>
       </body>
     </html>
