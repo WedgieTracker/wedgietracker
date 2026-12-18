@@ -12,6 +12,7 @@ describe("isConsentRequiredTimeZone", () => {
       "Atlantic/Reykjavik",
       "Atlantic/Canary",
       "Asia/Nicosia",
+      "Africa/Ceuta",
     ]) {
       expect(isConsentRequiredTimeZone(tz), tz).toBe(true);
     }

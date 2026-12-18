@@ -50,6 +50,7 @@ export function isConsentRequiredCountry(
 
 // Time zones outside Europe/* that sit in a consent-required region.
 const CONSENT_REQUIRED_ZONES = new Set([
+  "Africa/Ceuta", // Ceuta and Melilla, Spain
   "Atlantic/Azores",
   "Atlantic/Canary",
   "Atlantic/Faroe",
