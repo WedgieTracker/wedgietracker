@@ -6,6 +6,10 @@ export const CACHE_TAGS = {
   COFFEES: "coffees",
 } as const;
 
+// Wedgie data is cached for a day ("days"), not an hour: every write refreshes it through
+// invalidateWedgieData (new wedgies, admin edits, and the Pi's NBA scraper, which posts only
+// when the game numbers change), so the daily refresh is only a safety net for edits made
+// straight in the database. An hourly one rebuilt every visited page 24 times a day for nothing.
 export function invalidateWedgieData() {
   // expire: 0 forces the next request to refetch instead of serving stale via
   // SWR — needed for read-your-own-writes on the live wedgie counter.

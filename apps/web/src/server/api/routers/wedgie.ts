@@ -143,7 +143,7 @@ async function getWedgiesWithTypes(wedgieRows: { id: number }[]) {
 async function getCachedAll() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   const wedgies = await db
     .select()
@@ -156,7 +156,7 @@ async function getCachedAll() {
 async function getCachedBySeason(seasonName: string) {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   const wedgies = await db
     .select()
@@ -170,7 +170,7 @@ async function getCachedBySeason(seasonName: string) {
 async function getCachedLatest() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   return db.query.wedgie.findFirst({
     orderBy: desc(wedgie.createdAt),
@@ -180,7 +180,7 @@ async function getCachedLatest() {
 async function getCachedLatestWedgies() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   // Games that tip at the same time give their wedgies the same date; the number breaks the tie
   const wedgies = await db
@@ -195,7 +195,7 @@ async function getCachedLatestWedgies() {
 export async function getCachedStats() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   const globalSettings = await db.query.global.findFirst({
     where: eq(global.id, 1),
@@ -264,7 +264,7 @@ export async function getCachedStats() {
 async function getCachedTopStandings() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   const currentSeasonGlobal = await db.query.global.findFirst({
     where: eq(global.id, 1),
@@ -306,7 +306,7 @@ async function getCachedSeasonStandings(
 ) {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   const whereClause = seasonFilter
     ? eq(wedgie.seasonName, seasonFilter)
@@ -339,7 +339,7 @@ async function getCachedSeasonStandings(
 async function getCachedNerdStats() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   const globalRow = await db.query.global.findFirst({
     where: eq(global.id, 1),
@@ -480,7 +480,7 @@ async function getCachedNerdStats() {
 async function getCachedPaceBreakdown() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   const globalRow = await db.query.global.findFirst({
     where: eq(global.id, 1),
@@ -520,7 +520,7 @@ async function getCachedPaceBreakdown() {
 async function getCachedByPlayer(playerName: string) {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   return db.select().from(wedgie).where(eq(wedgie.playerName, playerName));
 }
@@ -528,7 +528,7 @@ async function getCachedByPlayer(playerName: string) {
 async function getCachedByType(typeName: string) {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   const rows = await db
     .select({ wedgieId: wedgieToType.wedgieId })
@@ -545,7 +545,7 @@ async function getCachedByType(typeName: string) {
 async function getCachedHostedWedgies() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   return db
     .select({
@@ -567,7 +567,7 @@ async function getCachedHostedWedgies() {
 async function getCachedTotalWedgies() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife({ revalidate: 3600 });
+  cacheLife("days");
 
   const [result] = await db
     .select({ count: count() })
