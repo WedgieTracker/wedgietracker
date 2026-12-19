@@ -36,6 +36,36 @@ const config = {
       },
     ];
   },
+  async rewrites() {
+    // A link to one wedgie needs its own title and canonical (see app/all-wedgies/metadata.ts).
+    // Reading the query in /all-wedgies would run a function on every visit, so the router sends
+    // these links to a route built ahead instead; the browser keeps the query address. Done here,
+    // in Vercel's routing, so it costs no function time. Seasons are "2026-27" (or "2026/27" in
+    // older ws links); anything else, like season=all, stays on the plain page.
+    const season = "(?<start>\\d{4})[-/](?<end>\\d{2})";
+    const number = "(?<number>[1-9]\\d*)";
+    return {
+      beforeFiles: [
+        {
+          source: "/all-wedgies",
+          has: [
+            { type: "query", key: "season", value: season },
+            { type: "query", key: "wedgie", value: number },
+          ],
+          destination: "/all-wedgies/w/:start/:end/:number",
+        },
+        {
+          source: "/all-wedgies",
+          missing: [{ type: "query", key: "season" }],
+          has: [
+            { type: "query", key: "ws", value: season },
+            { type: "query", key: "wn", value: number },
+          ],
+          destination: "/all-wedgies/w/:start/:end/:number",
+        },
+      ],
+    };
+  },
   async redirects() {
     return [
       // A short link to the iOS app for posts and bios. Kept temporary so it can
