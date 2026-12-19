@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { sendTelegramMessage } from "~/server/services/telegram";
 import { sendDonationConfirmationEmail } from "~/server/services/email";
+import { recordCoffeeCheckout } from "~/server/coffees";
 import { stripe } from "~/server/services/stripe";
 
 async function handleCoffeeDonation(session: Stripe.Checkout.Session) {
@@ -63,6 +64,28 @@ export async function POST(req: Request) {
 
     // Coffee donations are the only checkout left since the store closed.
     if (session.metadata?.coffee === "true") {
+      // Count the coffees here too, not only on the thanks page: a buyer who
+      // closes the tab after paying never reaches it (a $3 checkout on 16 Dec
+      // 2026 went uncounted). Counting is once per checkout, so the thanks
+      // page adding it as well changes nothing.
+      try {
+        await recordCoffeeCheckout(session.id);
+      } catch (error) {
+        console.error("Couldn't record a coffee checkout", error);
+        // Said every attempt (hours apart), so a failure that doesn't clear
+        // is seen, not only in logs that are gone within the hour.
+        await sendTelegramMessage(
+          `⚠️ Coffee not counted yet, Stripe will retry\n\n` +
+            `<b>Session ID:</b> ${session.id}\n` +
+            `<b>Error:</b> ${error instanceof Error ? error.message : "Unknown error"}`,
+        ).catch(() => undefined);
+        // Stripe retries a failed delivery, so the coffee is counted later;
+        // the notes go out on the retry that counts it, not twice.
+        return NextResponse.json(
+          { error: "Couldn't record the coffees" },
+          { status: 500 },
+        );
+      }
       await handleCoffeeDonation(session);
     }
   }

@@ -21,6 +21,9 @@ vi.mock("~/server/services/telegram", () => ({ sendTelegramMessage }));
 const sendDonationConfirmationEmail = vi.fn();
 vi.mock("~/server/services/email", () => ({ sendDonationConfirmationEmail }));
 
+const recordCoffeeCheckout = vi.fn<(id: string) => Promise<number | null>>();
+vi.mock("~/server/coffees", () => ({ recordCoffeeCheckout }));
+
 const { POST } = await import("./route");
 
 // --- Fixtures -------------------------------------------------------------
@@ -100,6 +103,32 @@ describe("POST /api/stripe/webhook", () => {
   });
 
   describe("coffee donations", () => {
+    it("counts the coffees, so a buyer who never reaches the thanks page still counts", async () => {
+      recordCoffeeCheckout.mockResolvedValueOnce(3);
+      constructEvent.mockReturnValue(checkoutCompletedEvent(checkoutSession()));
+
+      const res = await POST(makeRequest());
+
+      expect(res.status).toBe(200);
+      expect(recordCoffeeCheckout).toHaveBeenCalledWith("cs_test_123");
+      expect(sendTelegramMessage).toHaveBeenCalledOnce();
+    });
+
+    it("answers 500 when counting fails, so Stripe retries, and only says it failed", async () => {
+      recordCoffeeCheckout.mockRejectedValueOnce(new Error("db down"));
+      sendTelegramMessage.mockRejectedValueOnce(new Error("telegram down"));
+      constructEvent.mockReturnValue(checkoutCompletedEvent(checkoutSession()));
+
+      const res = await POST(makeRequest());
+
+      expect(res.status).toBe(500);
+      expect(sendTelegramMessage).toHaveBeenCalledOnce();
+      const note = sendTelegramMessage.mock.calls[0]?.[0] as string;
+      expect(note).toContain("Coffee not counted yet");
+      expect(note).toContain("db down");
+      expect(sendDonationConfirmationEmail).not.toHaveBeenCalled();
+    });
+
     it("sends a telegram message and donation email", async () => {
       const session = checkoutSession();
       constructEvent.mockReturnValue(checkoutCompletedEvent(session));
@@ -141,6 +170,7 @@ describe("POST /api/stripe/webhook", () => {
       expect(res.status).toBe(200);
       expect(sendTelegramMessage).not.toHaveBeenCalled();
       expect(sendDonationConfirmationEmail).not.toHaveBeenCalled();
+      expect(recordCoffeeCheckout).not.toHaveBeenCalled();
     });
   });
 });
