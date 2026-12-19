@@ -72,6 +72,13 @@ export async function POST(req: Request) {
         await recordCoffeeCheckout(session.id);
       } catch (error) {
         console.error("Couldn't record a coffee checkout", error);
+        // Said every attempt (hours apart), so a failure that doesn't clear
+        // is seen, not only in logs that are gone within the hour.
+        await sendTelegramMessage(
+          `⚠️ Coffee not counted yet, Stripe will retry\n\n` +
+            `<b>Session ID:</b> ${session.id}\n` +
+            `<b>Error:</b> ${error instanceof Error ? error.message : "Unknown error"}`,
+        ).catch(() => undefined);
         // Stripe retries a failed delivery, so the coffee is counted later;
         // the notes go out on the retry that counts it, not twice.
         return NextResponse.json(

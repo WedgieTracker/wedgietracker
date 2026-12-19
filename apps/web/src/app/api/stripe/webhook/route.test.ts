@@ -114,14 +114,18 @@ describe("POST /api/stripe/webhook", () => {
       expect(sendTelegramMessage).toHaveBeenCalledOnce();
     });
 
-    it("answers 500 without notes when counting fails, so Stripe retries", async () => {
+    it("answers 500 when counting fails, so Stripe retries, and only says it failed", async () => {
       recordCoffeeCheckout.mockRejectedValueOnce(new Error("db down"));
+      sendTelegramMessage.mockRejectedValueOnce(new Error("telegram down"));
       constructEvent.mockReturnValue(checkoutCompletedEvent(checkoutSession()));
 
       const res = await POST(makeRequest());
 
       expect(res.status).toBe(500);
-      expect(sendTelegramMessage).not.toHaveBeenCalled();
+      expect(sendTelegramMessage).toHaveBeenCalledOnce();
+      const note = sendTelegramMessage.mock.calls[0]?.[0] as string;
+      expect(note).toContain("Coffee not counted yet");
+      expect(note).toContain("db down");
       expect(sendDonationConfirmationEmail).not.toHaveBeenCalled();
     });
 
