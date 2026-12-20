@@ -8,7 +8,7 @@ import { CACHE_TAGS } from "~/server/cache";
 export async function getWedgieForMeta(seasonName: string, number: number) {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife("days");
+  cacheLife("wedgie");
 
   return (
     (await db.query.wedgie.findFirst({
@@ -31,7 +31,7 @@ export async function getWedgieForMeta(seasonName: string, number: number) {
 export async function getWedgiesForSitemap() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife("days");
+  cacheLife("wedgie");
 
   return db
     .select({

@@ -16,6 +16,14 @@ const config = {
     useTypeScriptCli: true,
   },
   cacheComponents: true,
+  cacheLife: {
+    // Wedgie data: kept on the server for a day, since every write refreshes it (see
+    // server/cache.ts). `stale` is how long a browser reuses a page it already has before
+    // asking again; the "days" profile's 5 minutes meant that, with the site open, a new
+    // wedgie could show the old numbers until a reload. 30 s is the lowest Next allows, and
+    // the browser's next ask is answered by the CDN, so it costs no function time.
+    wedgie: { stale: 30, revalidate: 60 * 60 * 24, expire: 60 * 60 * 24 * 7 },
+  },
   // @wedgietracker/core ships raw TypeScript from the workspace
   transpilePackages: ["@wedgietracker/core"],
   async headers() {
