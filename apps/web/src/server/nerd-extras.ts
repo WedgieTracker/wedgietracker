@@ -17,7 +17,7 @@ import { CACHE_TAGS } from "~/server/cache";
 export async function getNerdExtras() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife("days");
+  cacheLife("wedgie");
 
   const [wedgies, typeRows, games] = await Promise.all([
     db

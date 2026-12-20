@@ -53,7 +53,7 @@ const PAGES: {
 async function lastWedgieChange() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA);
-  cacheLife("days");
+  cacheLife("wedgie");
 
   const latest = await db.query.wedgie.findFirst({
     orderBy: desc(wedgie.updatedAt),
