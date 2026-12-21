@@ -44,11 +44,12 @@ export const CDN_CACHEABLE_PATHS: ReadonlySet<string> = new Set([
  *
  * The data only changes when the admin panel or the Raspberry Pi writes, and every write path
  * calls `invalidateWedgieData()`, which purges the `wedgie-data` tag from the CDN as well as from
- * Next's cache. The TTL is therefore a safety net for a missed purge: fresh for an hour, then
- * served stale while one background revalidation per region refreshes it.
+ * Next's cache. The TTL is therefore a safety net for a missed purge: fresh for a day, like the
+ * pages (the "wedgie" profile in next.config.js), then served stale while one background
+ * revalidation per region refreshes it.
  */
 export const CDN_CACHE_CONTROL =
-  "public, max-age=3600, stale-while-revalidate=86400";
+  "public, max-age=86400, stale-while-revalidate=604800";
 
 export const CDN_CACHE_TAG = `${CACHE_TAGS.WEDGIE_DATA},${CACHE_TAGS.COFFEES}`;
 

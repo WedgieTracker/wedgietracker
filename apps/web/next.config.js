@@ -24,6 +24,13 @@ const config = {
     // the browser's next ask is answered by the CDN, so it costs no function time.
     wedgie: { stale: 30, revalidate: 60 * 60 * 24, expire: 60 * 60 * 24 * 7 },
   },
+  // Next renders a page afresh, skipping the CDN copy, for bots it thinks can't read streamed
+  // metadata, at about 0.7 s of function CPU each time. Its own list includes the search crawlers
+  // (Bing, DuckDuckGo, Baidu, Yandex...), which were nearly all of that traffic and read the built
+  // pages fine: those carry their title and tags in <head>. So this is Next's list with only the
+  // link-preview bots left, which must find a wedgie's tags in <head> however its page was made.
+  htmlLimitedBots:
+    /facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|redditbot|tumblr|vkShare|quora link preview|bitlybot/,
   // @wedgietracker/core ships raw TypeScript from the workspace
   transpilePackages: ["@wedgietracker/core"],
   async headers() {
