@@ -60,18 +60,38 @@ jobs:
           if [ -n "$group" ]; then
             turso db destroy "$STAGING_DB" --yes
           fi
-          turso db create "$STAGING_DB" --group "$STAGING_GROUP" --wait
-          # --wait returns before the new database always accepts queries
-          # ("Namespace ... doesn't exist"), so wait until it answers before
-          # loading, rather than leave staging empty.
-          for i in $(seq 1 30); do
-            if turso db shell "$STAGING_DB" "SELECT 1" >/dev/null 2>&1; then
+          # A new database can answer one query and then fail the next with
+          # "Namespace ... doesn't exist", so wait for several answers in a row.
+          # If the load still fails, start again from an empty database rather
+          # than leave staging empty or half loaded.
+          wait_until_ready() {
+            local streak=0
+            for _ in $(seq 1 30); do
+              if turso db shell "$STAGING_DB" "SELECT 1" >/dev/null 2>&1; then
+                streak=$((streak + 1))
+                [ "$streak" -ge 5 ] && return 0
+              else
+                streak=0
+              fi
+              sleep 2
+            done
+            echo "$STAGING_DB never became ready"
+            return 1
+          }
+          for attempt in 1 2 3; do
+            if turso db create "$STAGING_DB" --group "$STAGING_GROUP" --wait &&
+              wait_until_ready &&
+              turso db shell "$STAGING_DB" < live.sql; then
               break
             fi
-            [ "$i" = 30 ] && { echo "::error::$STAGING_DB never became ready"; exit 1; }
-            sleep 2
+            if [ "$attempt" = 3 ]; then
+              echo "::error::Could not load $STAGING_DB after $attempt attempts"
+              exit 1
+            fi
+            echo "Attempt $attempt failed, starting again"
+            turso db destroy "$STAGING_DB" --yes || true
+            sleep 10
           done
-          turso db shell "$STAGING_DB" < live.sql
           rm -f live.sql
           turso db shell "$STAGING_DB" "SELECT count(*) AS wedgies FROM wedgie"
 
