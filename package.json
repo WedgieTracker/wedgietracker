@@ -28,5 +28,5 @@
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.30.1"
 }
