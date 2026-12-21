@@ -43,7 +43,7 @@
     "expo-splash-screen": "~58.0.12",
     "expo-status-bar": "~58.0.4",
     "expo-symbols": "~58.0.4",
-    "posthog-react-native": "^4.87.3",
+    "posthog-react-native": "^5.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -57,7 +57,7 @@
     "superjson": "^2.2.7"
   },
   "devDependencies": {
-    "@sentry/cli": "3.8.2",
+    "@sentry/cli": "4.8.0",
     "@types/react": "~19.3.0",
     "@wedgietracker/web": "workspace:*",
     "oxlint": "^1.95.0",
