@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { useSeasonFallback } from "@/lib/use-season-fallback";
+import { useQueryClient } from "@tanstack/react-query";
 
 /**
  * Warms the cache for every tab while Home is on screen.
@@ -18,7 +19,8 @@ import { useSeasonFallback } from "@/lib/use-season-fallback";
  * standings.tsx.
  */
 export function usePrefetchTabs(): void {
-  const utils = api.useUtils();
+  const api = useTRPC();
+  const queryClient = useQueryClient();
   const {
     global,
     defaultSeason,
@@ -34,12 +36,16 @@ export function usePrefetchTabs(): void {
 
   useEffect(() => {
     if (isLoading) return;
-    void utils.wedgie.getAll.prefetch();
-    void utils.wedgie.getBySeason.prefetch({ season });
-    void utils.wedgie.getSeasonStandings.prefetch({
-      season,
-      includeOpponents: true,
-    });
-    void utils.wedgie.getNerdStats.prefetch();
-  }, [isLoading, season, utils]);
+    void queryClient.prefetchQuery(api.wedgie.getAll.queryOptions());
+    void queryClient.prefetchQuery(
+      api.wedgie.getBySeason.queryOptions({ season }),
+    );
+    void queryClient.prefetchQuery(
+      api.wedgie.getSeasonStandings.queryOptions({
+        season,
+        includeOpponents: true,
+      }),
+    );
+    void queryClient.prefetchQuery(api.wedgie.getNerdStats.queryOptions());
+  }, [api, isLoading, season, queryClient]);
 }

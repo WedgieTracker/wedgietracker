@@ -4,13 +4,14 @@ import {
   QueryClientProvider,
   focusManager,
 } from "@tanstack/react-query";
-import { httpBatchLink } from "@trpc/client";
+import { httpBatchLink, createTRPCClient } from "@trpc/client";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import SuperJSON from "superjson";
 
-import { api, getTrpcUrl } from "./api";
+import { TRPCProvider, getTrpcUrl } from "./api";
 import { report } from "./observability";
+import type { AppRouter } from "@wedgietracker/web/api";
 
 /**
  * The server serialises with SuperJSON (see apps/web/src/trpc/react.tsx), so
@@ -42,7 +43,7 @@ export function ApiProvider({ children }: { children: React.ReactNode }) {
   );
 
   const [trpcClient] = useState(() =>
-    api.createClient({
+    createTRPCClient<AppRouter>({
       links: [
         httpBatchLink({
           url: getTrpcUrl(),
@@ -65,9 +66,9 @@ export function ApiProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <api.Provider client={trpcClient} queryClient={queryClient}>
+    <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    </api.Provider>
+    </TRPCProvider>
   );
 }
 

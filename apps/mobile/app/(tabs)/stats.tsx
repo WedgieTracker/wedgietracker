@@ -22,12 +22,13 @@ import { StickySplit } from "@/components/StickySplit";
 import { TopSafeArea } from "@/components/TopSafeArea";
 import { TypingStats } from "@/components/TypingStats";
 import { WaveCounterPanel } from "@/components/WaveCounterPanel";
-import { api, type RouterOutputs } from "@/lib/api";
+import { useTRPC, type RouterOutputs } from "@/lib/api";
 import { useTabBarClearance } from "@/lib/layout";
 import { useShotScroll } from "@/lib/screenshot";
 import { badgeTextShadow, colors, fonts } from "@/lib/theme";
 import { useWide } from "@/lib/wide";
 import { TEAMS } from "@wedgietracker/core/utils/teamAliases";
+import { useQuery } from "@tanstack/react-query";
 
 type NerdStats = RouterOutputs["wedgie"]["getNerdStats"];
 type NerdExtras = RouterOutputs["wedgie"]["getNerdExtras"];
@@ -61,8 +62,11 @@ const niceDate = (iso: string) =>
  * those sections are left out rather than shown broken.
  */
 export default function StatsScreen() {
-  const nerd = api.wedgie.getNerdStats.useQuery();
-  const extras = api.wedgie.getNerdExtras.useQuery(undefined, { retry: 1 });
+  const api = useTRPC();
+  const nerd = useQuery(api.wedgie.getNerdStats.queryOptions());
+  const extras = useQuery(
+    api.wedgie.getNerdExtras.queryOptions(undefined, { retry: 1 }),
+  );
   const tabBar = useTabBarClearance();
   const shotRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useShotScroll(shotRef);

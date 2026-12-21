@@ -1,6 +1,7 @@
 "use client";
 
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 const STATUS_STYLE: Record<string, string> = {
   pending: "bg-[#ff6fd8] text-night",
@@ -13,10 +14,15 @@ const STATUS_STYLE: Record<string, string> = {
  * approved name shows on the board; anything else shows as Anonymous.
  */
 export function CoffeeNameList() {
-  const { data: names, refetch } = api.donations.listBoardNames.useQuery();
-  const setStatus = api.donations.setBoardNameStatus.useMutation({
-    onSuccess: () => refetch(),
-  });
+  const api = useTRPC();
+  const { data: names, refetch } = useQuery(
+    api.donations.listBoardNames.queryOptions(),
+  );
+  const setStatus = useMutation(
+    api.donations.setBoardNameStatus.mutationOptions({
+      onSuccess: () => refetch(),
+    }),
+  );
 
   return (
     <div className="space-y-6">

@@ -1,4 +1,5 @@
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
+import { useQuery } from "@tanstack/react-query";
 
 interface SeasonWithStats {
   name: string;
@@ -32,12 +33,16 @@ export function pickPreviousSeason<T extends SeasonWithStats>(
 }
 
 export function useSeasonFallback() {
-  const { data: global, isLoading: isLoadingGlobal } =
-    api.admin.getGlobal.useQuery();
-  const { data: seasons, isLoading: isLoadingSeasons } =
-    api.season.getAllWithStats.useQuery();
-  const { data: stats, isLoading: isLoadingStats } =
-    api.wedgie.getStats.useQuery();
+  const api = useTRPC();
+  const { data: global, isLoading: isLoadingGlobal } = useQuery(
+    api.admin.getGlobal.queryOptions(),
+  );
+  const { data: seasons, isLoading: isLoadingSeasons } = useQuery(
+    api.season.getAllWithStats.queryOptions(),
+  );
+  const { data: stats, isLoading: isLoadingStats } = useQuery(
+    api.wedgie.getStats.queryOptions(),
+  );
 
   const defaultSeason = global?.currentSeason?.name ?? "2026/27";
   const previousSeason = pickPreviousSeason(

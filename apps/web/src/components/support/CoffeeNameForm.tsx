@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
+import { useMutation } from "@tanstack/react-query";
 
 const MAX = 24;
 
@@ -20,9 +21,10 @@ export function CoffeeNameForm({
   claim?: string;
   initialName: string | null;
 }) {
+  const api = useTRPC();
   const [name, setName] = useState(initialName ?? "");
   const [recap, setRecap] = useState(false);
-  const save = api.donations.saveBoardName.useMutation();
+  const save = useMutation(api.donations.saveBoardName.mutationOptions());
   const trimmed = name.trim();
 
   return (

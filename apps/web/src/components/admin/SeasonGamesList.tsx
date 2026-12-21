@@ -1,13 +1,16 @@
 "use client";
 
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
+import { useQuery } from "@tanstack/react-query";
 
 export function SeasonGamesList() {
-  const { data: seasonsWithGames, isLoading } =
-    api.season.getAllWithGameCount.useQuery(undefined, {
+  const api = useTRPC();
+  const { data: seasonsWithGames, isLoading } = useQuery(
+    api.season.getAllWithGameCount.queryOptions(undefined, {
       refetchOnMount: true,
       refetchOnWindowFocus: true,
-    });
+    }),
+  );
 
   if (isLoading) {
     return (

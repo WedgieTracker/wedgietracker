@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import { CoffeeCup } from "./CoffeeCup";
+import { useMutation } from "@tanstack/react-query";
 
 /** The boosts a round of coffees gives me, like a player's ratings. */
 const ATTRIBUTES: { name: string; down?: boolean }[] = [
@@ -68,19 +69,22 @@ function useRotatingAttribute() {
 
 /** Pick how many coffees: each one drops onto the stack. */
 export function CoffeeStack() {
+  const api = useTRPC();
   const [count, setCount] = useState(3);
   const [loading, setLoading] = useState(false);
   const attribute = useRotatingAttribute();
   const shown = useRef(3);
-  const checkout = api.donations.createCheckoutSession.useMutation({
-    onSuccess: (url) => {
-      if (url) window.location.href = url;
-    },
-    onError: (error) => {
-      console.error("Checkout error:", error);
-      setLoading(false);
-    },
-  });
+  const checkout = useMutation(
+    api.donations.createCheckoutSession.mutationOptions({
+      onSuccess: (url) => {
+        if (url) window.location.href = url;
+      },
+      onError: (error) => {
+        console.error("Checkout error:", error);
+        setLoading(false);
+      },
+    }),
+  );
 
   const prev = shown.current;
   shown.current = count;

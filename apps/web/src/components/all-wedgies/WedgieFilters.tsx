@@ -4,7 +4,7 @@ import {
   MOMENT_FILTERS,
   matchesFilter,
 } from "@wedgietracker/core/utils/wedgieFilter";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import { PageHeading } from "~/components/shared/PageHeading";
 import {
   CountRow,
@@ -21,6 +21,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { useQuery } from "@tanstack/react-query";
 
 interface Filters {
   season: string;
@@ -52,7 +53,10 @@ export function WedgieFilters({
   setFilters,
   visibleWedgies,
 }: FiltersProps) {
-  const { data: allWedgies, isLoading } = api.wedgie.getAll.useQuery();
+  const api = useTRPC();
+  const { data: allWedgies, isLoading } = useQuery(
+    api.wedgie.getAll.queryOptions(),
+  );
   const [open, setOpen] = useState<Kind | null>(null);
   const closePopover = useCallback(() => setOpen(null), []);
   const wrapRef = useRef<HTMLDivElement>(null);

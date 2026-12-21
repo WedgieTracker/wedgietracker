@@ -2,12 +2,14 @@
 
 import { useState, useEffect, useRef } from "react";
 import { seasonFromParam } from "@wedgietracker/core/utils/allWedgiesUrl";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import { StandingsFilters } from "./StandingsFilters";
 import { StandingsGrid } from "./StandingsGrid";
 import { useSeasonFallback } from "~/hooks/use-season-fallback";
+import { useQuery } from "@tanstack/react-query";
 
 export function StandingsPage() {
+  const api = useTRPC();
   const {
     global,
     defaultSeason,
@@ -40,12 +42,14 @@ export function StandingsPage() {
     }
   }, [shouldShowPreviousSeason, previousSeason, global?.currentSeason?.name]);
 
-  const { data: standings, isLoading } = api.wedgie.getSeasonStandings.useQuery(
-    {
-      season: selectedSeason,
-      includeOpponents,
-    },
-    { enabled: true },
+  const { data: standings, isLoading } = useQuery(
+    api.wedgie.getSeasonStandings.queryOptions(
+      {
+        season: selectedSeason,
+        includeOpponents,
+      },
+      { enabled: true },
+    ),
   );
 
   if (isLoading || isLoadingSeasonData) {

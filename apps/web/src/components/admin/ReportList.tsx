@@ -2,18 +2,24 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 export function ReportList() {
+  const api = useTRPC();
   const [showResolved, setShowResolved] = useState(false);
 
-  const { data: reports, refetch } = api.report.list.useQuery({
-    resolved: showResolved,
-  });
+  const { data: reports, refetch } = useQuery(
+    api.report.list.queryOptions({
+      resolved: showResolved,
+    }),
+  );
 
-  const setResolved = api.report.setResolved.useMutation({
-    onSuccess: () => refetch(),
-  });
+  const setResolved = useMutation(
+    api.report.setResolved.mutationOptions({
+      onSuccess: () => refetch(),
+    }),
+  );
 
   return (
     <div className="space-y-6">

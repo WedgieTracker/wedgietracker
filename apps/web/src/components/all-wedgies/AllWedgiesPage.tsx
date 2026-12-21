@@ -7,15 +7,17 @@ import { AllWedgiesSkeleton } from "./AllWedgiesSkeleton";
 import { WedgieGrid } from "./WedgieGrid";
 import { WedgieModal } from "~/components/home/WedgieModal";
 import type { WedgieWithTypes } from "@wedgietracker/core/types/wedgie";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import { useSeasonFallback } from "~/hooks/use-season-fallback";
 import { matchesFilter } from "@wedgietracker/core/utils/wedgieFilter";
 import {
   buildAllWedgiesQuery,
   parseAllWedgiesQuery,
 } from "@wedgietracker/core/utils/allWedgiesUrl";
+import { useQuery } from "@tanstack/react-query";
 
 export function AllWedgiesPage() {
+  const api = useTRPC();
   const searchParams = useSearchParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedWedgieData, setSelectedWedgieData] =
@@ -48,13 +50,15 @@ export function AllWedgiesPage() {
   });
 
   // Queries first
-  const { data: allWedgies, isLoading: isLoadingAll } =
-    api.wedgie.getAll.useQuery();
-  const { data: seasonWedgies, isLoading: isLoadingSeason } =
-    api.wedgie.getBySeason.useQuery(
+  const { data: allWedgies, isLoading: isLoadingAll } = useQuery(
+    api.wedgie.getAll.queryOptions(),
+  );
+  const { data: seasonWedgies, isLoading: isLoadingSeason } = useQuery(
+    api.wedgie.getBySeason.queryOptions(
       { season: filters.season },
       { enabled: !!filters.season },
-    );
+    ),
+  );
 
   // Use the appropriate data source
   const wedgies = filters.season ? seasonWedgies : allWedgies;

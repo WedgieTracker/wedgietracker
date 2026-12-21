@@ -1,17 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import Link from "next/link";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 export function TeamList() {
+  const api = useTRPC();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data: teams, refetch } = api.team.getAll.useQuery();
+  const { data: teams, refetch } = useQuery(api.team.getAll.queryOptions());
 
-  const deleteMutation = api.team.delete.useMutation({
-    onSuccess: () => refetch(),
-  });
+  const deleteMutation = useMutation(
+    api.team.delete.mutationOptions({
+      onSuccess: () => refetch(),
+    }),
+  );
 
   const filteredTeams = teams?.filter((team) =>
     team.name.toLowerCase().includes(searchQuery.toLowerCase()),

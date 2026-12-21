@@ -2,9 +2,10 @@
 
 import { isGemsDate } from "@wedgietracker/core/utils/formatDate";
 import { useState } from "react";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 
 import Link from "next/link";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 interface WedgieListProps {
   seasons: { name: string }[];
@@ -12,16 +13,21 @@ interface WedgieListProps {
 }
 
 export function WedgieList({ seasons, currentSeason }: WedgieListProps) {
+  const api = useTRPC();
   const [selectedSeason, setSelectedSeason] = useState(currentSeason);
 
-  const { data: wedgies, refetch } = api.wedgie.getBySeason.useQuery(
-    { season: selectedSeason ?? "" },
-    { enabled: !!selectedSeason },
+  const { data: wedgies, refetch } = useQuery(
+    api.wedgie.getBySeason.queryOptions(
+      { season: selectedSeason ?? "" },
+      { enabled: !!selectedSeason },
+    ),
   );
 
-  const deleteMutation = api.wedgie.delete.useMutation({
-    onSuccess: () => refetch(),
-  });
+  const deleteMutation = useMutation(
+    api.wedgie.delete.mutationOptions({
+      onSuccess: () => refetch(),
+    }),
+  );
 
   if (!selectedSeason) return null;
 

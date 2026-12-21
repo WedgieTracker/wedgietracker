@@ -15,7 +15,7 @@ import { Screen } from "@/components/Screen";
 import { ErrorState } from "@/components/States";
 import { StickerButton } from "@/components/StickerButton";
 import { SupportFooter } from "@/components/SupportFooter";
-import { api, type RouterOutputs } from "@/lib/api";
+import { useTRPC, type RouterOutputs } from "@/lib/api";
 import { colors, fonts } from "@/lib/theme";
 import { useWide } from "@/lib/wide";
 import {
@@ -26,6 +26,7 @@ import {
   computePace,
   normalRate,
 } from "@wedgietracker/core/utils/paceCalculator";
+import { useQuery } from "@tanstack/react-query";
 
 type PaceData = RouterOutputs["wedgie"]["getPaceBreakdown"];
 
@@ -52,7 +53,8 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
  * Reached from the pace gauge on Home and on Stats.
  */
 export default function PaceScreen() {
-  const pace = api.wedgie.getPaceBreakdown.useQuery();
+  const api = useTRPC();
+  const pace = useQuery(api.wedgie.getPaceBreakdown.queryOptions());
 
   return (
     <>

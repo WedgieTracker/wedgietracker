@@ -22,7 +22,7 @@ import { StickerButton } from "@/components/StickerButton";
 import { StickySplit } from "@/components/StickySplit";
 import { TopSafeArea } from "@/components/TopSafeArea";
 import { WedgieRow } from "@/components/WedgieRow";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { useWide } from "@/lib/wide";
 import { useTabBarClearance } from "@/lib/layout";
 import { colors, fonts, space } from "@/lib/theme";
@@ -31,6 +31,7 @@ import {
   latestForScreenshot,
   useShotScroll,
 } from "@/lib/screenshot";
+import { useQuery } from "@tanstack/react-query";
 
 /**
  * Mirrors apps/web/src/app/page.tsx: the badge hero, the latest wedgies, the
@@ -41,6 +42,7 @@ import {
  * in one go under the hero, so nothing already on screen moves.
  */
 export default function HomeScreen() {
+  const api = useTRPC();
   const router = useRouter();
   const tabBar = useTabBarClearance();
   const shotRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -55,15 +57,17 @@ export default function HomeScreen() {
     [scrollY],
   );
 
-  const stats = api.wedgie.getStats.useQuery();
-  const latest = api.wedgie.getLatestWedgies.useQuery();
-  const standings = api.wedgie.getTopStandings.useQuery();
-  const total = api.wedgie.getTotalWedgies.useQuery();
-  const seasons = api.season.getAllWithStats.useQuery();
+  const stats = useQuery(api.wedgie.getStats.queryOptions());
+  const latest = useQuery(api.wedgie.getLatestWedgies.queryOptions());
+  const standings = useQuery(api.wedgie.getTopStandings.queryOptions());
+  const total = useQuery(api.wedgie.getTotalWedgies.queryOptions());
+  const seasons = useQuery(api.season.getAllWithStats.queryOptions());
   // Not on every server yet, so a failure only hides the board.
-  const coffees = api.donations.getSeasonCoffees.useQuery(undefined, {
-    retry: 1,
-  });
+  const coffees = useQuery(
+    api.donations.getSeasonCoffees.queryOptions(undefined, {
+      retry: 1,
+    }),
+  );
   const { wide } = useWide();
 
   // Which season set the record, for the gauge's note, worked out from the

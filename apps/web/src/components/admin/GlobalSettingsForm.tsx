@@ -1,13 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 export function GlobalSettingsForm() {
-  const { data: global, refetch } = api.admin.getGlobal.useQuery();
-  const updateMutation = api.admin.updateGlobal.useMutation({
-    onSuccess: () => refetch(),
-  });
+  const api = useTRPC();
+  const { data: global, refetch } = useQuery(
+    api.admin.getGlobal.queryOptions(),
+  );
+  const updateMutation = useMutation(
+    api.admin.updateGlobal.mutationOptions({
+      onSuccess: () => refetch(),
+    }),
+  );
 
   const [formData, setFormData] = useState({
     currentTotalWedgies: 0,

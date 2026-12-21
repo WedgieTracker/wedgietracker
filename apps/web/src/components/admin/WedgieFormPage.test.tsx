@@ -13,12 +13,17 @@ vi.mock("next/navigation", () => ({
 const createMutate = vi.fn();
 const updateMutate = vi.fn();
 vi.mock("~/trpc/react", () => ({
-  api: {
+  useTRPC: () => ({
     wedgie: {
-      create: { useMutation: () => ({ mutateAsync: createMutate }) },
-      update: { useMutation: () => ({ mutateAsync: updateMutate }) },
+      create: { mutationOptions: () => ({ mutationFn: createMutate }) },
+      update: { mutationOptions: () => ({ mutationFn: updateMutate }) },
     },
-  },
+  }),
+}));
+vi.mock("@tanstack/react-query", () => ({
+  useMutation: ({ mutationFn }: { mutationFn: unknown }) => ({
+    mutateAsync: mutationFn,
+  }),
 }));
 
 // Stub the heavy child components to bare inputs/buttons. The form tests are

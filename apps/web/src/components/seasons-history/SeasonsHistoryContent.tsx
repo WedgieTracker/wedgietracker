@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import { SeasonCard } from "./SeasonCard";
 import { Loader } from "~/components/shared/Loader";
 import {
@@ -10,6 +10,7 @@ import {
   POPOVER_CLASS_END,
   useCloseOnOutside,
 } from "~/components/shared/FilterPopover";
+import { useQuery } from "@tanstack/react-query";
 
 type Season = {
   name: string;
@@ -34,7 +35,10 @@ const SORTS: { label: string; compare: (a: Season, b: Season) => number }[] = [
 
 /** Every season as a card, in an order the visitor can change. */
 export function SeasonsHistoryContent() {
-  const { data: seasons, isLoading } = api.season.getAllWithStats.useQuery();
+  const api = useTRPC();
+  const { data: seasons, isLoading } = useQuery(
+    api.season.getAllWithStats.queryOptions(),
+  );
   const [sort, setSort] = useState(0);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);

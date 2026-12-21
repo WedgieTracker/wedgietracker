@@ -1,7 +1,8 @@
 "use client";
 
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import { EntitySearchInput } from "./EntitySearchInput";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 interface PlayerSearchInputProps {
   value: string;
@@ -9,8 +10,9 @@ interface PlayerSearchInputProps {
 }
 
 export function PlayerSearchInput({ value, onChange }: PlayerSearchInputProps) {
-  const { data: players } = api.player.getAll.useQuery();
-  const createMutation = api.player.create.useMutation();
+  const api = useTRPC();
+  const { data: players } = useQuery(api.player.getAll.queryOptions());
+  const createMutation = useMutation(api.player.create.mutationOptions());
 
   return (
     <EntitySearchInput

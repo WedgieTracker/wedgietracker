@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import {
   CountRow,
   FilterPill,
@@ -10,6 +10,7 @@ import {
   POPOVER_CLASS,
   useCloseOnOutside,
 } from "~/components/shared/FilterPopover";
+import { useQuery } from "@tanstack/react-query";
 
 interface StandingsFiltersProps {
   selectedSeason: string;
@@ -37,7 +38,8 @@ export function StandingsFilters({
   isLoading,
   teamsShown,
 }: StandingsFiltersProps) {
-  const { data: allWedgies } = api.wedgie.getAll.useQuery();
+  const api = useTRPC();
+  const { data: allWedgies } = useQuery(api.wedgie.getAll.queryOptions());
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);

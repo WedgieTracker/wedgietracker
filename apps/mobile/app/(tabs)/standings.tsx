@@ -1,4 +1,4 @@
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { RefreshControl, StyleSheet, Text, View } from "react-native";
@@ -20,7 +20,7 @@ import { PlayersTeams } from "@/components/PlayersTeams";
 import { Screen } from "@/components/Screen";
 import { ErrorState } from "@/components/States";
 import { SupportFooter } from "@/components/SupportFooter";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { track } from "@/lib/observability";
 import { useSeasonFallback } from "@/lib/use-season-fallback";
 import { useWide } from "@/lib/wide";
@@ -34,6 +34,7 @@ import { seasonFromParam } from "@wedgietracker/core/utils/allWedgiesUrl";
  * Opens on `?season=` (2025-26, or "all") when a link brings one.
  */
 export default function StandingsScreen() {
+  const api = useTRPC();
   const router = useRouter();
   const { wide } = useWide();
   const scrollY = useSharedValue(0);
@@ -70,13 +71,15 @@ export default function StandingsScreen() {
   // Until a season is picked by hand, follow the one the page opens on.
   const season = selectedSeason ?? initialSeason;
 
-  const standings = api.wedgie.getSeasonStandings.useQuery(
-    { season: season ?? "", includeOpponents },
-    // Changing a filter makes a new query key; without this the list blanks
-    // and everything below it jumps while the next one loads.
-    { enabled: season !== undefined, placeholderData: keepPreviousData },
+  const standings = useQuery(
+    api.wedgie.getSeasonStandings.queryOptions(
+      { season: season ?? "", includeOpponents },
+      // Changing a filter makes a new query key; without this the list blanks
+      // and everything below it jumps while the next one loads.
+      { enabled: season !== undefined, placeholderData: keepPreviousData },
+    ),
   );
-  const all = api.wedgie.getAll.useQuery();
+  const all = useQuery(api.wedgie.getAll.queryOptions());
 
   const counts = new Map<string, number>();
   for (const w of all.data ?? []) {

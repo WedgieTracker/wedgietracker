@@ -7,7 +7,8 @@ import {
   parseGameName,
   wedgieDateForGame,
 } from "@wedgietracker/core/utils/game";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
+import { useQuery } from "@tanstack/react-query";
 
 interface Game {
   id: number;
@@ -50,14 +51,17 @@ export function GameSearchInput({
   onChange,
   onGameSelect,
 }: GameSearchInputProps) {
+  const api = useTRPC();
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const games = api.game.search.useQuery({
-    search,
-    take: search ? 5 : 10,
-  });
+  const games = useQuery(
+    api.game.search.queryOptions({
+      search,
+      take: search ? 5 : 10,
+    }),
+  );
 
   // Close dropdown when clicking outside
   useEffect(() => {

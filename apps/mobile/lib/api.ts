@@ -1,13 +1,13 @@
 import Constants from "expo-constants";
-import { createTRPCReact } from "@trpc/react-query";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "@wedgietracker/web/api";
+import { createTRPCContext } from "@trpc/tanstack-react-query";
 
 /**
  * `AppRouter` is a type-only import, so none of the web app's server code is
  * bundled here - only its shape, which keeps the client honest at compile time.
  */
-export const api = createTRPCReact<AppRouter>();
+export const { TRPCProvider, useTRPC } = createTRPCContext<AppRouter>();
 
 /** Inferred shapes of every procedure, so screens never restate the API. */
 export type RouterInputs = inferRouterInputs<AppRouter>;
