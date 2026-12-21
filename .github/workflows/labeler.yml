@@ -1,7 +1,8 @@
 name: Labeler
 
+# Not pull_request_target: GitHub blocks it by default on public repositories.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize]
 
 permissions:
@@ -10,6 +11,8 @@ permissions:
 
 jobs:
   label:
+    # A fork's PR gets a read-only token, so it can't be labelled.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/labeler@v7
