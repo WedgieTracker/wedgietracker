@@ -10,6 +10,7 @@ import {
 } from "~/server/api/trpc";
 import { wedgie, wedgieReport } from "@wedgietracker/core/schema";
 import { WEDGIE_REPORT_FIELDS } from "@wedgietracker/core/types/report";
+import { tellButler } from "~/server/services/butler";
 import { sendTelegramMessage } from "~/server/services/telegram";
 import { APP_URL } from "~/config/metadata";
 
@@ -97,6 +98,7 @@ export const reportRouter = createTRPCRouter({
       const rows = items.map((item) => ({ wedgieId: target.id, ...item }));
       const insert = ctx.db.insert(wedgieReport);
       await (rows.length === 1 ? insert.values(rows[0]!) : insert.values(rows));
+      tellButler("reports");
 
       const shareQuery = buildAllWedgiesQuery({
         season: target.seasonName,
@@ -158,5 +160,7 @@ export const reportRouter = createTRPCRouter({
         .update(wedgieReport)
         .set({ resolved: input.resolved })
         .where(eq(wedgieReport.id, input.id));
+      // so its list of open reports follows the admin page
+      tellButler("reports");
     }),
 });
