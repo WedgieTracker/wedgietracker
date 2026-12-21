@@ -1,4 +1,4 @@
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -23,7 +23,7 @@ import {
   WedgieRow,
   WedgieRowPlaceholder,
 } from "@/components/WedgieRow";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { useTabBarClearance } from "@/lib/layout";
 import { useShotScroll } from "@/lib/screenshot";
 import { useSeasonFallback } from "@/lib/use-season-fallback";
@@ -38,6 +38,7 @@ const GAP = 12;
  * count, the filters, and every wedgie that matches.
  */
 export default function AllWedgiesScreen() {
+  const api = useTRPC();
   const router = useRouter();
   const tabBar = useTabBarClearance();
   const shotRef = useRef<FlatList>(null);
@@ -104,10 +105,12 @@ export default function AllWedgiesScreen() {
   };
 
   // The web app queries by season when one is picked, and everything otherwise.
-  const all = api.wedgie.getAll.useQuery();
-  const bySeason = api.wedgie.getBySeason.useQuery(
-    { season: filters.season },
-    { enabled: !!filters.season, placeholderData: keepPreviousData },
+  const all = useQuery(api.wedgie.getAll.queryOptions());
+  const bySeason = useQuery(
+    api.wedgie.getBySeason.queryOptions(
+      { season: filters.season },
+      { enabled: !!filters.season, placeholderData: keepPreviousData },
+    ),
   );
 
   const source = filters.season ? bySeason.data : all.data;

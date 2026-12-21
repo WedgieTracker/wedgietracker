@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { StyleSheet, View, type ViewStyle } from "react-native";
 
 import { CoffeeScoreboard } from "@/components/CoffeeScoreboard";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
 
 /**
  * The coffees scoreboard and its way into the support screen, closing every
@@ -10,9 +11,12 @@ import { api } from "@/lib/api";
  * error at the foot of the page.
  */
 export function SupportFooter({ style }: { style?: ViewStyle }) {
-  const coffees = api.donations.getSeasonCoffees.useQuery(undefined, {
-    retry: 1,
-  });
+  const api = useTRPC();
+  const coffees = useQuery(
+    api.donations.getSeasonCoffees.queryOptions(undefined, {
+      retry: 1,
+    }),
+  );
   if (coffees.error) return null;
   return (
     <View style={[styles.wrap, style]}>

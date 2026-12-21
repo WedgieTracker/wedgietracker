@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import type {
   WedgieWithTypes,
   VideoUrls,
 } from "@wedgietracker/core/types/wedgie";
 import { hostedVideo } from "@wedgietracker/core/utils/wedgieVideo";
 import { gameLabelWithDate } from "@wedgietracker/core/utils/game";
+import { useMutation } from "@tanstack/react-query";
 
 /** A wedgie as the edit page loads it, with its game when it has one. */
 export type EditableWedgie = WedgieWithTypes & {
@@ -78,6 +79,7 @@ function toPayload({ gameText: _shown, ...formData }: WedgieFormData) {
 }
 
 export function useWedgieForm(wedgie?: EditableWedgie, currentSeason?: string) {
+  const api = useTRPC();
   const router = useRouter();
   const [formData, setFormData] = useState<WedgieFormData>(() =>
     initialFormData(wedgie, currentSeason),
@@ -85,8 +87,8 @@ export function useWedgieForm(wedgie?: EditableWedgie, currentSeason?: string) {
 
   // why the last save was refused, e.g. a team that did not play in the picked game
   const [error, setError] = useState<string | null>(null);
-  const createMutation = api.wedgie.create.useMutation();
-  const updateMutation = api.wedgie.update.useMutation();
+  const createMutation = useMutation(api.wedgie.create.mutationOptions());
+  const updateMutation = useMutation(api.wedgie.update.mutationOptions());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,4 +1,5 @@
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
 
 /**
  * Port of apps/web/src/hooks/use-season-fallback.ts - when the current season
@@ -28,9 +29,10 @@ export function pickPreviousSeason<T extends SeasonWithStats>(
 }
 
 export function useSeasonFallback() {
-  const global = api.admin.getGlobal.useQuery();
-  const seasons = api.season.getAllWithStats.useQuery();
-  const stats = api.wedgie.getStats.useQuery();
+  const api = useTRPC();
+  const global = useQuery(api.admin.getGlobal.queryOptions());
+  const seasons = useQuery(api.season.getAllWithStats.queryOptions());
+  const stats = useQuery(api.wedgie.getStats.queryOptions());
 
   const defaultSeason = global.data?.currentSeason?.name ?? "2026/27";
   const previousSeason = pickPreviousSeason(

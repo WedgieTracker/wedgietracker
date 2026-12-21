@@ -16,11 +16,12 @@ import { CoffeeScoreboard } from "@/components/CoffeeScoreboard";
 import { GradientFill, Grain } from "@/components/Gradient";
 import { Screen } from "@/components/Screen";
 import { StickerButton } from "@/components/StickerButton";
-import { api } from "@/lib/api";
+import { useTRPC } from "@/lib/api";
 import { getInstallId } from "@/lib/coffee-board";
 import { report, track } from "@/lib/observability";
 import { useWide } from "@/lib/wide";
 import { colors, fonts } from "@/lib/theme";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 /**
  * The coffees, as consumable in-app purchases. Prices come from the App
@@ -68,6 +69,7 @@ type Status =
  * can't sell right now (no connection), pressing it says so instead.
  */
 export default function SupportScreen() {
+  const api = useTRPC();
   // Dev builds only: `?cups=5` opens on another pick, and `?thanks=3` on the
   // thanks and name card, for screenshots.
   const { cups, thanks } = useLocalSearchParams<{
@@ -84,16 +86,24 @@ export default function SupportScreen() {
       : { kind: "idle" },
   );
   const [checked, setChecked] = useState(false);
-  const scoreboard = api.donations.getSeasonCoffees.useQuery(undefined, {
-    retry: 1,
-  });
-  const board = api.donations.getCoffeeBoard.useQuery(undefined, {
-    retry: 1,
-  });
-  const record = api.donations.recordAppStoreCoffee.useMutation();
+  const scoreboard = useQuery(
+    api.donations.getSeasonCoffees.queryOptions(undefined, {
+      retry: 1,
+    }),
+  );
+  const board = useQuery(
+    api.donations.getCoffeeBoard.queryOptions(undefined, {
+      retry: 1,
+    }),
+  );
+  const record = useMutation(
+    api.donations.recordAppStoreCoffee.mutationOptions(),
+  );
   const recordRef = useRef(record.mutateAsync);
   recordRef.current = record.mutateAsync;
-  const saveName = api.donations.saveAppBoardName.useMutation();
+  const saveName = useMutation(
+    api.donations.saveAppBoardName.mutationOptions(),
+  );
   // The name can only go on a purchase the server has counted, so saving it
   // waits for the purchase to be sent.
   const recorded = useRef<Promise<unknown>>(Promise.resolve());

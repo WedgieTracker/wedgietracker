@@ -15,10 +15,11 @@ import { Screen } from "@/components/Screen";
 import { ErrorState } from "@/components/States";
 import { StickerButton } from "@/components/StickerButton";
 import { SupportFooter } from "@/components/SupportFooter";
-import { api, type RouterOutputs } from "@/lib/api";
+import { useTRPC, type RouterOutputs } from "@/lib/api";
 import { colors, fonts } from "@/lib/theme";
 import { useWide } from "@/lib/wide";
 import { TEAMS } from "@wedgietracker/core/utils/teamAliases";
+import { useQuery } from "@tanstack/react-query";
 
 type SeasonStats = RouterOutputs["season"]["getAllWithStats"][number];
 interface Lead {
@@ -75,11 +76,12 @@ function leader(lead: Lead, full = false) {
  * screen.
  */
 export default function SeasonsScreen() {
+  const api = useTRPC();
   // Reachable from the Home hero and from Stats, so the back label has to name
   // whichever one pushed it rather than being fixed in the layout.
   const { from } = useLocalSearchParams<{ from?: string }>();
-  const seasons = api.season.getAllWithStats.useQuery();
-  const global = api.admin.getGlobal.useQuery();
+  const seasons = useQuery(api.season.getAllWithStats.queryOptions());
+  const global = useQuery(api.admin.getGlobal.queryOptions());
   const [sort, setSort] = useState(0);
   const [open, setOpen] = useState(false);
   const { wide, width } = useWide();

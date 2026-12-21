@@ -12,17 +12,19 @@ vi.mock("~/components/shared/ShareButtons", () => ({
 
 const reportMutate = vi.fn();
 vi.mock("~/trpc/react", () => ({
-  api: {
+  useTRPC: () => ({
     report: {
-      create: {
-        useMutation: () => ({
-          mutate: reportMutate,
-          isPending: false,
-          isError: false,
-        }),
-      },
+      create: { mutationOptions: () => ({ mutationFn: reportMutate }) },
     },
-  },
+  }),
+}));
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-query")>()),
+  useMutation: ({ mutationFn }: { mutationFn: unknown }) => ({
+    mutate: mutationFn,
+    isPending: false,
+    isError: false,
+  }),
 }));
 
 vi.mock("./CourtPositionDiagram", () => ({

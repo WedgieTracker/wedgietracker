@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import { AddNewEntityDialog } from "./AddNewEntityDialog";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 interface TypeSearchInputProps {
   value: string[];
@@ -10,12 +11,13 @@ interface TypeSearchInputProps {
 }
 
 export function TypeSearchInput({ value, onChange }: TypeSearchInputProps) {
+  const api = useTRPC();
   const [search, setSearch] = useState("");
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
 
-  const { data: types } = api.type.getAll.useQuery();
-  const createTypeMutation = api.type.create.useMutation();
+  const { data: types } = useQuery(api.type.getAll.queryOptions());
+  const createTypeMutation = useMutation(api.type.create.mutationOptions());
 
   const filteredTypes =
     types?.filter((type) =>

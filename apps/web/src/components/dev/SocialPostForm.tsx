@@ -3,12 +3,13 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "~/components/ui/button";
 import { toast } from "~/hooks/use-toast";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import type {
   VideoUrls,
   WedgieWithTypes,
 } from "@wedgietracker/core/types/wedgie";
 import { hostedVideo } from "@wedgietracker/core/utils/wedgieVideo";
+import { useQuery } from "@tanstack/react-query";
 
 interface SocialPostFormProps {
   wedgie: WedgieWithTypes;
@@ -27,10 +28,11 @@ export function SocialPostForm({
   headerExtra,
   preflight,
 }: SocialPostFormProps) {
+  const api = useTRPC();
   const [customMessage, setCustomMessage] = useState("");
   const [isPosting, setIsPosting] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const { data: pace } = api.wedgie.getStats.useQuery();
+  const { data: pace } = useQuery(api.wedgie.getStats.queryOptions());
 
   const generatePreview = () => {
     const baseMessage = `Wedgie No. ${wedgie.number}, on pace for ${pace?.currentPace}\n\n`;

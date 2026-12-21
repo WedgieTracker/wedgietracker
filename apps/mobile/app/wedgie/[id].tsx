@@ -23,7 +23,7 @@ import { GameTimeline } from "@/components/GameTimeline";
 import { ErrorState, Loading } from "@/components/States";
 import { WedgiePlayer, pickVideoForApp } from "@/components/WedgiePlayer";
 import { WedgieVideoTabs } from "@/components/WedgieVideoTabs";
-import { api, type RouterOutputs } from "@/lib/api";
+import { useTRPC, type RouterOutputs } from "@/lib/api";
 import { track } from "@/lib/observability";
 import { useShotScroll } from "@/lib/screenshot";
 import { GemTag } from "@/components/GemTag";
@@ -39,6 +39,7 @@ import {
 } from "@wedgietracker/core/utils/shoutout";
 import { tweetUrl } from "@wedgietracker/core/utils/twitterHandle";
 import type { ActiveVideo } from "@wedgietracker/core/utils/wedgieVideo";
+import { useQuery } from "@tanstack/react-query";
 
 type Wedgie = RouterOutputs["wedgie"]["getAll"][number];
 
@@ -56,12 +57,13 @@ const LABEL_WIDTH = 106;
  * Port of apps/web/src/components/home/WedgieModal.tsx and WedgieInfoPanel.
  */
 export default function WedgieDetailScreen() {
+  const api = useTRPC();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
 
   // Reads the full list, not the latest feed: anything opened from All Wedgies
   // is usually older than the thirteen most recent.
-  const all = api.wedgie.getAll.useQuery();
+  const all = useQuery(api.wedgie.getAll.queryOptions());
 
   const ordered = useMemo(() => {
     if (!all.data) return [];

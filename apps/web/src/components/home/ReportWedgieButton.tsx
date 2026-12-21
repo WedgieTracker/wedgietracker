@@ -9,7 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
-import { api } from "~/trpc/react";
+import { useTRPC } from "~/trpc/react";
 import { useToast } from "~/hooks/use-toast";
 import {
   WEDGIE_REPORT_FIELDS,
@@ -20,6 +20,7 @@ import {
   isRealTeam,
   specialMatchup,
 } from "@wedgietracker/core/utils/teamAliases";
+import { useMutation } from "@tanstack/react-query";
 
 /** Each choice: its label, a line for when there's no value to show, and the step-two question. */
 const FIELDS: Record<
@@ -222,6 +223,7 @@ function ReportForm({
   wedgie: ReportedWedgie;
   onDone: () => void;
 }) {
+  const api = useTRPC();
   const { toast } = useToast();
   const [ticked, setTicked] = useState<Set<WedgieReportField>>(() => new Set());
   const [step, setStep] = useState<1 | 2>(1);
@@ -241,15 +243,17 @@ function ReportForm({
   // Always in the list's order, whatever order they were ticked in.
   const picked = WEDGIE_REPORT_FIELDS.filter((f) => ticked.has(f));
 
-  const report = api.report.create.useMutation({
-    onSuccess: () => {
-      toast({
-        title: "Thanks, got it",
-        description: "We'll check the footage and fix it if we got it wrong.",
-      });
-      onDone();
-    },
-  });
+  const report = useMutation(
+    api.report.create.mutationOptions({
+      onSuccess: () => {
+        toast({
+          title: "Thanks, got it",
+          description: "We'll check the footage and fix it if we got it wrong.",
+        });
+        onDone();
+      },
+    }),
+  );
 
   useEffect(() => {
     if (!stepped) return;

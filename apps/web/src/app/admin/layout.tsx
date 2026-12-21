@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { auth } from "~/server/auth";
 import { isAllowedEmail } from "~/server/auth/allowlist";
-import { HydrateClient } from "~/trpc/server";
 import { SignIn, SignOut } from "~/components/admin/auth";
 import { SidebarProvider } from "~/components/ui/sidebar";
 import { AppSidebar } from "~/components/sidebar";
@@ -34,15 +33,13 @@ async function AuthenticatedAdmin({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <HydrateClient>
-      <SidebarProvider defaultOpen={false}>
-        <AppSidebar />
-        <main className="bg-night min-h-screen w-full">
-          <AdminHeader />
-          <div className="container mx-auto p-6">{children}</div>
-        </main>
-      </SidebarProvider>
-    </HydrateClient>
+    <SidebarProvider defaultOpen={false}>
+      <AppSidebar />
+      <main className="bg-night min-h-screen w-full">
+        <AdminHeader />
+        <div className="container mx-auto p-6">{children}</div>
+      </main>
+    </SidebarProvider>
   );
 }
 
