@@ -20,7 +20,8 @@ vi.mock("~/trpc/react", () => ({
     },
   }),
 }));
-vi.mock("@tanstack/react-query", () => ({
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-query")>()),
   useMutation: ({ mutationFn }: { mutationFn: unknown }) => ({
     mutateAsync: mutationFn,
   }),

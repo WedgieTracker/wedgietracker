@@ -17,9 +17,9 @@ import type { AppRouter } from "@wedgietracker/web/api";
  * The server serialises with SuperJSON (see apps/web/src/trpc/react.tsx), so
  * the transformer has to match or dates come back as strings.
  *
- * We use httpBatchLink rather than the web app's httpBatchStreamLink: streaming
- * on React Native needs TextDecoderStream/ReadableStream polyfills, and nothing
- * in this app streams.
+ * We use httpBatchLink, as the web app does, and not httpBatchStreamLink:
+ * streaming on React Native needs TextDecoderStream/ReadableStream polyfills,
+ * and nothing in this app streams.
  */
 export function ApiProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
