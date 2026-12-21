@@ -209,7 +209,7 @@ describe("WedgieModal", () => {
   describe("video source selection", () => {
     it("converts a YouTube watch URL to an embed URL preserving start time", () => {
       render(<WedgieModal wedgie={baseWedgie} isOpen onClose={noop} />);
-      const iframe = screen.getByTitle("Video player") as HTMLIFrameElement;
+      const iframe = screen.getByTitle<HTMLIFrameElement>("Video player");
       expect(iframe.src).toBe(
         "https://www.youtube.com/embed/abcdefghijk?start=30",
       );
@@ -233,7 +233,7 @@ describe("WedgieModal", () => {
         videoUrl: { instagram: "https://instagram.com/p/xyz/" },
       };
       render(<WedgieModal wedgie={wedgie} isOpen onClose={noop} />);
-      const iframe = screen.getByTitle("Video player") as HTMLIFrameElement;
+      const iframe = screen.getByTitle<HTMLIFrameElement>("Video player");
       expect(iframe.src).toBe("https://instagram.com/p/xyz/embed");
     });
 
@@ -249,7 +249,7 @@ describe("WedgieModal", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "NoDunks" }));
 
-      const iframe = screen.getByTitle("Video player") as HTMLIFrameElement;
+      const iframe = screen.getByTitle<HTMLIFrameElement>("Video player");
       expect(iframe.src).toBe("https://www.youtube.com/embed/zzzzzzzzzzz");
     });
   });
