@@ -37,6 +37,12 @@ export const env = createEnv({
     TELEGRAM_BOT_TOKEN: z.string(),
     TELEGRAM_CHAT_ID: z.string(),
     REPORTS_API_KEY: z.string().optional(),
+    // Where Butler is told there is a new report or coffee name to read (server/services/butler.ts):
+    // its own secret, and the Cloudflare Access service token in front of it.
+    BUTLER_NEWS_URL: z.string().url().optional(),
+    BUTLER_NEWS_SECRET: z.string().optional(),
+    BUTLER_CF_ACCESS_CLIENT_ID: z.string().optional(),
+    BUTLER_CF_ACCESS_CLIENT_SECRET: z.string().optional(),
     STRIPE_WEBHOOK_SECRET: z.string(),
   },
 
@@ -78,6 +84,10 @@ export const env = createEnv({
     TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
     TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
     REPORTS_API_KEY: process.env.REPORTS_API_KEY,
+    BUTLER_NEWS_URL: process.env.BUTLER_NEWS_URL,
+    BUTLER_NEWS_SECRET: process.env.BUTLER_NEWS_SECRET,
+    BUTLER_CF_ACCESS_CLIENT_ID: process.env.BUTLER_CF_ACCESS_CLIENT_ID,
+    BUTLER_CF_ACCESS_CLIENT_SECRET: process.env.BUTLER_CF_ACCESS_CLIENT_SECRET,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID,
   },

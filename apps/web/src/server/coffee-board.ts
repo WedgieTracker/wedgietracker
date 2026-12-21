@@ -5,6 +5,7 @@ import type Stripe from "stripe";
 import { coffeeCheckout, global } from "@wedgietracker/core/schema";
 import { db } from "~/server/db";
 import { CACHE_TAGS } from "~/server/cache";
+import { tellButler } from "~/server/services/butler";
 
 /** The longest name the leaderboard takes, here, on Stripe and in the app. */
 export const BOARD_NAME_MAX = 24;
@@ -108,7 +109,7 @@ export async function saveStripeBoardDetails(
   }
   const name = stripeBoardName(session);
   if (name) {
-    await db
+    const saved = await db
       .update(coffeeCheckout)
       .set({ displayName: name, nameStatus: "pending" })
       .where(
@@ -116,7 +117,9 @@ export async function saveStripeBoardDetails(
           eq(coffeeCheckout.sessionId, sessionId),
           isNull(coffeeCheckout.displayName),
         ),
-      );
+      )
+      .returning({ sessionId: coffeeCheckout.sessionId });
+    if (saved.length) tellButler("coffee-names");
   }
   // The donor key regroups the board, so it shows on the next read.
   if (email || name) revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
@@ -140,7 +143,7 @@ export async function saveAppBoardDetails(
   }
   const clean = cleanBoardName(name);
   if (clean) {
-    await db
+    const saved = await db
       .update(coffeeCheckout)
       .set({ displayName: clean, nameStatus: "pending" })
       .where(
@@ -148,7 +151,9 @@ export async function saveAppBoardDetails(
           eq(coffeeCheckout.sessionId, key),
           isNull(coffeeCheckout.displayName),
         ),
-      );
+      )
+      .returning({ sessionId: coffeeCheckout.sessionId });
+    if (saved.length) tellButler("coffee-names");
   }
   if (installId || clean) revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
 }
@@ -180,6 +185,7 @@ export async function setBoardName(key: string, raw: string | null) {
     })
     .where(eq(coffeeCheckout.sessionId, key));
   revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+  if (name && !unchanged) tellButler("coffee-names");
   return true;
 }
 
