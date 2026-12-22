@@ -2,9 +2,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
+import { GAME_DATA_PATHS } from "@wedgietracker/core/utils/gameDataPaths";
 
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
-const { cdnCacheResponseMeta, CDN_CACHEABLE_PATHS, GAME_DATA_PATHS } =
+const { cdnCacheResponseMeta, CDN_CACHEABLE_PATHS } =
   await import("./api/cdn-cache");
 
 const dir = path.join(process.cwd(), "src");
@@ -31,6 +32,7 @@ const NOT_GAME_DATA = [
   "getSeasonCoffees",
   "getCoffeeBoard",
   "getSeasonWedgieCount",
+  "getOpeningSeason",
 ];
 
 it("everything cached that reads games or totals is cleared by a game update", () => {

@@ -29,7 +29,7 @@ export function invalidateWedgieData() {
  * possessions, pace, live or not). It comes about ten times a night, and clearing everything made
  * every one of the 860 or so wedgie pages be built again on its next visit, for numbers they don't
  * show. Anything cached that reads `game` or the totals in `global` or `season` needs the
- * GAME_DATA tag, and its tRPC path belongs in GAME_DATA_PATHS (see ~/server/api/cdn-cache.ts).
+ * GAME_DATA tag, and its tRPC path belongs in GAME_DATA_PATHS (in packages/core).
  */
 export function invalidateGameData() {
   revalidateTag(CACHE_TAGS.GAME_DATA, { expire: 0 });

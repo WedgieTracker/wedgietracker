@@ -41,15 +41,10 @@ export default function StandingsScreen() {
   const contentRef = useRef<React.ComponentRef<typeof View>>(null);
   const params = useLocalSearchParams<{ season?: string }>();
   const {
-    global,
+    openingSeason,
     previousSeason,
-    shouldShowPreviousSeason,
     isLoading: isLoadingSeasonData,
   } = useSeasonFallback();
-
-  const initialSeason =
-    (shouldShowPreviousSeason ? previousSeason?.name : undefined) ??
-    global?.currentSeason?.name;
 
   const fromParam = (p: string | undefined) =>
     p === undefined ? undefined : p === "all" ? "" : seasonFromParam(p);
@@ -69,7 +64,7 @@ export default function StandingsScreen() {
   const [open, setOpen] = useState(false);
 
   // Until a season is picked by hand, follow the one the page opens on.
-  const season = selectedSeason ?? initialSeason;
+  const season = selectedSeason ?? openingSeason;
 
   const standings = useQuery(
     api.wedgie.getSeasonStandings.queryOptions(
@@ -182,11 +177,11 @@ export default function StandingsScreen() {
         </FilterSheet>
       ) : null}
 
-      {shouldShowPreviousSeason && season === previousSeason?.name ? (
+      {previousSeason && season === previousSeason ? (
         <View style={styles.notice}>
           <Text style={styles.noticeText}>
-            Current season has no wedgies yet. Showing {previousSeason?.name}{" "}
-            season standings.
+            Current season has no wedgies yet. Showing {previousSeason} season
+            standings.
           </Text>
         </View>
       ) : null}

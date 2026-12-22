@@ -11,14 +11,14 @@ import { useQuery } from "@tanstack/react-query";
 export function StandingsPage() {
   const api = useTRPC();
   const {
-    global,
-    defaultSeason,
+    openingSeason,
     previousSeason,
-    shouldShowPreviousSeason,
     isLoading: isLoadingSeasonData,
   } = useSeasonFallback();
 
-  const [selectedSeason, setSelectedSeason] = useState(defaultSeason);
+  const [selectedSeason, setSelectedSeason] = useState(
+    openingSeason ?? "2026/27",
+  );
   const [includeOpponents, setIncludeOpponents] = useState(true);
   // Lifted from PlayersTeams so the opponents switch can follow the tab.
   const [tab, setTab] = useState<"players" | "teams">("players");
@@ -34,13 +34,9 @@ export function StandingsPage() {
 
   // Update selected season when data loads
   useEffect(() => {
-    if (fromUrl.current) return;
-    if (shouldShowPreviousSeason && previousSeason) {
-      setSelectedSeason(previousSeason.name);
-    } else if (global?.currentSeason?.name) {
-      setSelectedSeason(global.currentSeason.name);
-    }
-  }, [shouldShowPreviousSeason, previousSeason, global?.currentSeason?.name]);
+    if (fromUrl.current || !openingSeason) return;
+    setSelectedSeason(openingSeason);
+  }, [openingSeason]);
 
   const { data: standings, isLoading } = useQuery(
     api.wedgie.getSeasonStandings.queryOptions(
@@ -81,11 +77,11 @@ export function StandingsPage() {
 
   return (
     <div className="container mx-auto max-w-5xl text-white">
-      {shouldShowPreviousSeason && (
+      {previousSeason && (
         <div className="border-violet/30 bg-violet/20 mb-4 rounded-lg border p-4 text-center">
           <p className="text-violet text-sm font-bold">
-            Current season has no wedgies yet. Showing {previousSeason?.name}{" "}
-            season standings.
+            Current season has no wedgies yet. Showing {previousSeason} season
+            standings.
           </p>
         </div>
       )}

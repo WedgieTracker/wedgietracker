@@ -4,11 +4,12 @@ import {
   QueryClientProvider,
   focusManager,
 } from "@tanstack/react-query";
-import { httpBatchLink, createTRPCClient } from "@trpc/client";
+import { httpBatchLink, createTRPCClient, splitLink } from "@trpc/client";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import SuperJSON from "superjson";
 
+import { GAME_DATA_PATHS } from "@wedgietracker/core/utils/gameDataPaths";
 import { TRPCProvider, getTrpcUrl } from "./api";
 import { report } from "./observability";
 import type { AppRouter } from "@wedgietracker/web/api";
@@ -42,17 +43,24 @@ export function ApiProvider({ children }: { children: React.ReactNode }) {
       }),
   );
 
-  const [trpcClient] = useState(() =>
-    createTRPCClient<AppRouter>({
+  const [trpcClient] = useState(() => {
+    const options = {
+      url: getTrpcUrl(),
+      transformer: SuperJSON,
+      headers: () => ({ "x-trpc-source": "expo-ios" }),
+    };
+    return createTRPCClient<AppRouter>({
       links: [
-        httpBatchLink({
-          url: getTrpcUrl(),
-          transformer: SuperJSON,
-          headers: () => ({ "x-trpc-source": "expo-ios" }),
+        // Two batches, so a game update on the server clears the CDN's copy of
+        // the game numbers and not of the wedgies asked for at the same time.
+        splitLink({
+          condition: (op) => GAME_DATA_PATHS.has(op.path),
+          true: httpBatchLink(options),
+          false: httpBatchLink(options),
         }),
       ],
-    }),
-  );
+    });
+  });
 
   // React Query refetches stale data when the window regains focus, but React
   // Native has no window. Without this, reopening the app from the background

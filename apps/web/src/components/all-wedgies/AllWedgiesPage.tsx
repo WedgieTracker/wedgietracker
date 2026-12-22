@@ -24,17 +24,10 @@ export function AllWedgiesPage() {
     useState<WedgieWithTypes | null>(null);
 
   const {
-    global,
-    stats,
-    defaultSeason,
+    openingSeason,
     previousSeason,
-    shouldShowPreviousSeason,
     isLoading: isLoadingSeasonData,
   } = useSeasonFallback();
-
-  const initialSeason = shouldShowPreviousSeason
-    ? previousSeason!.name
-    : defaultSeason;
 
   // What the page was opened with. Read once: afterwards the URL follows the
   // filters, not the other way round.
@@ -43,7 +36,7 @@ export function AllWedgiesPage() {
   );
   const hasSeasonFromUrl = fromUrl.season !== undefined;
   const [filters, setFilters] = useState({
-    season: fromUrl.season ?? initialSeason,
+    season: fromUrl.season ?? openingSeason ?? "2026/27",
     type: fromUrl.type ?? "",
     playerOrTeam: fromUrl.playerOrTeam ?? "",
     moment: fromUrl.moment ?? "",
@@ -120,26 +113,9 @@ export function AllWedgiesPage() {
 
   // Update selected season when data loads (but not if URL explicitly specified a season)
   useEffect(() => {
-    if (hasSeasonFromUrl) return;
-
-    if (shouldShowPreviousSeason && previousSeason) {
-      setFilters((prev) => ({
-        ...prev,
-        season: previousSeason.name,
-      }));
-    } else if (global?.currentSeason?.name) {
-      setFilters((prev) => ({
-        ...prev,
-        season: global.currentSeason.name,
-      }));
-    }
-  }, [
-    shouldShowPreviousSeason,
-    previousSeason,
-    global?.currentSeason?.name,
-    stats?.currentSeasonWedgies,
-    hasSeasonFromUrl,
-  ]);
+    if (hasSeasonFromUrl || !openingSeason) return;
+    setFilters((prev) => ({ ...prev, season: openingSeason }));
+  }, [openingSeason, hasSeasonFromUrl]);
 
   // Only show loading state while data is loading
   if (isLoadingAll || isLoadingSeason || isLoadingSeasonData) {
@@ -158,11 +134,11 @@ export function AllWedgiesPage() {
 
   return (
     <div className="container mx-auto max-w-7xl text-white">
-      {shouldShowPreviousSeason && (
+      {previousSeason && (
         <div className="border-violet/30 bg-violet/20 mb-4 rounded-lg border p-4 text-center">
           <p className="text-violet text-sm font-bold">
-            Current season has no wedgies yet. Showing {previousSeason?.name}{" "}
-            season wedgies.
+            Current season has no wedgies yet. Showing {previousSeason} season
+            wedgies.
           </p>
         </div>
       )}
