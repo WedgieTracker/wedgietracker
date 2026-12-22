@@ -44,6 +44,8 @@ export default function StandingsScreen() {
     openingSeason,
     previousSeason,
     isLoading: isLoadingSeasonData,
+    isError: isSeasonError,
+    refetch: refetchSeason,
   } = useSeasonFallback();
 
   const fromParam = (p: string | undefined) =>
@@ -105,7 +107,12 @@ export default function StandingsScreen() {
     />
   );
 
+  const retry = () => {
+    void (season === undefined ? refetchSeason() : standings.refetch());
+  };
   const loading = isLoadingSeasonData || standings.isPending;
+  // Without a season to open on, the standings are never asked for.
+  const noSeason = season === undefined && isSeasonError;
   const teamsShown = wide || tab === "teams";
 
   return (
@@ -116,7 +123,7 @@ export default function StandingsScreen() {
       refreshControl={
         <RefreshControl
           refreshing={standings.isRefetching}
-          onRefresh={() => void standings.refetch()}
+          onRefresh={retry}
           tintColor={colors.cream}
         />
       }
@@ -186,8 +193,8 @@ export default function StandingsScreen() {
         </View>
       ) : null}
 
-      {standings.error ? (
-        <ErrorState onRetry={() => void standings.refetch()} />
+      {standings.error || noSeason ? (
+        <ErrorState onRetry={retry} />
       ) : (
         <View style={[standings.isPlaceholderData && styles.stale]}>
           <PlayersTeams

@@ -5,7 +5,7 @@ import { seasonFromParam } from "@wedgietracker/core/utils/allWedgiesUrl";
 import { useTRPC } from "~/trpc/react";
 import { StandingsFilters } from "./StandingsFilters";
 import { StandingsGrid } from "./StandingsGrid";
-import { useSeasonFallback } from "~/hooks/use-season-fallback";
+import { DEFAULT_SEASON, useSeasonFallback } from "~/hooks/use-season-fallback";
 import { useQuery } from "@tanstack/react-query";
 
 export function StandingsPage() {
@@ -17,7 +17,7 @@ export function StandingsPage() {
   } = useSeasonFallback();
 
   const [selectedSeason, setSelectedSeason] = useState(
-    openingSeason ?? "2026/27",
+    openingSeason ?? DEFAULT_SEASON,
   );
   const [includeOpponents, setIncludeOpponents] = useState(true);
   // Lifted from PlayersTeams so the opponents switch can follow the tab.

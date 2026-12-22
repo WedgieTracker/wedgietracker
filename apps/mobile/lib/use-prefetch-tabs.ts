@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { useTRPC } from "@/lib/api";
-import { useSeasonFallback } from "@/lib/use-season-fallback";
+import { DEFAULT_SEASON, useSeasonFallback } from "@/lib/use-season-fallback";
 import { useQueryClient } from "@tanstack/react-query";
 
 /**
@@ -21,7 +21,7 @@ export function usePrefetchTabs(): void {
   const api = useTRPC();
   const queryClient = useQueryClient();
   const { openingSeason, isLoading } = useSeasonFallback();
-  const season = openingSeason ?? "2026/27";
+  const season = openingSeason ?? DEFAULT_SEASON;
 
   useEffect(() => {
     if (isLoading) return;

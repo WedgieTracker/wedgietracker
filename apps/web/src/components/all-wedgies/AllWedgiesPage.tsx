@@ -8,7 +8,7 @@ import { WedgieGrid } from "./WedgieGrid";
 import { WedgieModal } from "~/components/home/WedgieModal";
 import type { WedgieWithTypes } from "@wedgietracker/core/types/wedgie";
 import { useTRPC } from "~/trpc/react";
-import { useSeasonFallback } from "~/hooks/use-season-fallback";
+import { DEFAULT_SEASON, useSeasonFallback } from "~/hooks/use-season-fallback";
 import { matchesFilter } from "@wedgietracker/core/utils/wedgieFilter";
 import {
   buildAllWedgiesQuery,
@@ -36,7 +36,7 @@ export function AllWedgiesPage() {
   );
   const hasSeasonFromUrl = fromUrl.season !== undefined;
   const [filters, setFilters] = useState({
-    season: fromUrl.season ?? openingSeason ?? "2026/27",
+    season: fromUrl.season ?? openingSeason ?? DEFAULT_SEASON,
     type: fromUrl.type ?? "",
     playerOrTeam: fromUrl.playerOrTeam ?? "",
     moment: fromUrl.moment ?? "",

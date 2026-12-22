@@ -20,7 +20,8 @@ export function pickPreviousSeason(
  * The season All Wedgies and Standings open on: the current one, or `previousSeason` while the
  * current one has no wedgies. Only new or edited wedgies change it, so it must not read the stats
  * that change with every game: the wedgie lists are fetched in the same request (see
- * GAME_DATA_PATHS).
+ * GAME_DATA_PATHS). A new season set straight in the database shows within a day, or at once after
+ * saving the global settings in the admin panel.
  */
 export async function getOpeningSeason() {
   "use cache";
