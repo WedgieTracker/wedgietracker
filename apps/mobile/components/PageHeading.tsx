@@ -117,6 +117,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.numerals,
     fontSize: CHIP_TEXT,
     lineHeight: Math.ceil(CHIP_TEXT * 1.2),
+    // Shrikhand's digits sit high in their line; this centres them in the chip.
+    transform: [{ translateY: CHIP_TEXT * 0.15 }],
     color: colors.cream,
     fontVariant: ["tabular-nums"],
   },
