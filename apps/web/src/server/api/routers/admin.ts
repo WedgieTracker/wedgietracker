@@ -14,7 +14,7 @@ import { CACHE_TAGS, invalidateWedgieData } from "~/server/cache";
 
 async function getCachedGlobal() {
   "use cache";
-  cacheTag(CACHE_TAGS.WEDGIE_DATA);
+  cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
   cacheLife({ revalidate: 60 });
 
   const result = await db.query.global.findFirst({

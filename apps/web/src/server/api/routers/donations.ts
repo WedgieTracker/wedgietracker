@@ -4,6 +4,7 @@ import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 import { stripe } from "~/server/services/stripe";
 import { recordAppStoreCoffee, saveAppBoardName } from "~/server/app-store";
 import { getSeasonCoffees, recordCoffeeCheckout } from "~/server/coffees";
+import { getSeasonWedgieCount } from "~/server/season-wedgies";
 import {
   BOARD_NAME_MAX,
   STRIPE_NAME_FIELD,
@@ -14,7 +15,6 @@ import {
   setBoardNameStatus,
 } from "~/server/coffee-board";
 import { addNewsletterSubscriber } from "~/server/services/email";
-import { getCachedStats } from "./wedgie";
 
 export const donationsRouter = createTRPCRouter({
   createCheckoutSession: publicProcedure
@@ -159,10 +159,10 @@ export const donationsRouter = createTRPCRouter({
 
   /** This season's coffees against its wedgies, for the app's scoreboard. */
   getSeasonCoffees: publicProcedure.query(async () => {
-    const [{ season, coffees }, stats] = await Promise.all([
+    const [{ season, coffees }, wedgies] = await Promise.all([
       getSeasonCoffees(),
-      getCachedStats(),
+      getSeasonWedgieCount(),
     ]);
-    return { season, coffees, wedgies: stats.currentSeasonWedgies };
+    return { season, coffees, wedgies };
   }),
 });

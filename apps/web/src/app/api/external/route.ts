@@ -4,7 +4,7 @@ import { db } from "~/server/db";
 import { global, season } from "@wedgietracker/core/schema";
 import { env } from "~/env";
 import { calculatePace } from "~/server/pace";
-import { invalidateWedgieData } from "~/server/cache";
+import { invalidateGameData, invalidateWedgieData } from "~/server/cache";
 import {
   incomingGamesProblem,
   syncIncomingGames,
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
     globalUpdate.currentTotalFGA = newTotalFGA;
   }
 
-  await syncIncomingGames(db, newGames);
+  const { renamed } = await syncIncomingGames(db, newGames);
 
   // Recalculate pace once games are being played, including before the
   // season's first wedgie, so a dry start lowers the projection
@@ -138,7 +138,10 @@ export async function POST(request: Request) {
     await db.update(global).set(globalUpdate).where(eq(global.id, 1));
   }
 
-  invalidateWedgieData();
+  // Nearly every update only moves the games and the totals. A new wedgie count, or a renamed game
+  // (its name is on its wedgies), changes the wedgie pages too.
+  if (newWedgieCount > 0 || renamed > 0) invalidateWedgieData();
+  else invalidateGameData();
 
   return NextResponse.json({ message: "Data updated successfully" });
 }

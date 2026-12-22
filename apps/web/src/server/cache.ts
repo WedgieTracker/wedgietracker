@@ -1,7 +1,10 @@
 import { revalidateTag } from "next/cache";
 
 export const CACHE_TAGS = {
+  /** Everything that reads wedgies, players, teams, seasons or games. */
   WEDGIE_DATA: "wedgie-data",
+  /** Added to WEDGIE_DATA on what also reads the games or the season's running totals. */
+  GAME_DATA: "game-data",
   BLOG_DATA: "blog-data",
   COFFEES: "coffees",
 } as const;
@@ -18,4 +21,15 @@ export function invalidateWedgieData() {
   // of the public tRPC responses that carry `Vercel-Cache-Tag: wedgie-data`
   // (see ~/server/api/cdn-cache.ts). Every write path must call this.
   revalidateTag(CACHE_TAGS.WEDGIE_DATA, { expire: 0 });
+}
+
+/**
+ * After a tracker update that only moved the games and the season's totals (games, minutes, FGA,
+ * possessions, pace, live or not). It comes about ten times a night, and clearing everything made
+ * every one of the 800 or so wedgie pages be built again on its next visit, for numbers they don't
+ * show. Anything cached that reads `game` or the totals in `global` or `season` needs the
+ * GAME_DATA tag, and its tRPC path belongs in GAME_DATA_PATHS (see ~/server/api/cdn-cache.ts).
+ */
+export function invalidateGameData() {
+  revalidateTag(CACHE_TAGS.GAME_DATA, { expire: 0 });
 }

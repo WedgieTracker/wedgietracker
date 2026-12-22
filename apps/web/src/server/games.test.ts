@@ -172,7 +172,7 @@ describe("syncIncomingGames", () => {
     const name = "NYK @ SAS - 2026-11-09T00:30:00Z";
     expect(
       await syncIncomingGames(db, [sent(name, { id: "0022600150" })]),
-    ).toEqual({ created: 1, updated: 0 });
+    ).toEqual({ created: 1, updated: 0, renamed: 0 });
     expect(await games()).toContainEqual({
       id: 22600150,
       name,
@@ -198,6 +198,7 @@ describe("syncIncomingGames", () => {
     expect(await syncIncomingGames(db, [sent(name)])).toEqual({
       created: 1,
       updated: 0,
+      renamed: 0,
     });
     const added = (await games()).find((g) => g.name === name);
     expect(added?.id).toBe(21701092);
@@ -211,7 +212,7 @@ describe("syncIncomingGames", () => {
       await syncIncomingGames(db, [
         sent(renamed, { id: "0021701091", live: true }),
       ]),
-    ).toEqual({ created: 0, updated: 1 });
+    ).toEqual({ created: 0, updated: 1, renamed: 1 });
     expect(await games()).toContainEqual({
       id: 21701091,
       name: renamed,
@@ -247,7 +248,7 @@ describe("syncIncomingGames", () => {
       await syncIncomingGames(db, [
         sent(name, { id: "0022400500", live: true }),
       ]),
-    ).toEqual({ created: 0, updated: 1 });
+    ).toEqual({ created: 0, updated: 1, renamed: 0 });
     const rows = await games();
     expect(rows.find((g) => g.name === name)).toMatchObject({ id: 1, live: 1 });
     expect(rows.some((g) => g.id === 22400500)).toBe(false);
@@ -261,6 +262,7 @@ describe("syncIncomingGames", () => {
     ).toEqual({
       created: 1,
       updated: 0,
+      renamed: 0,
     });
     const rows = await games();
     expect(rows.find((g) => g.id === 2)?.name).toBe(

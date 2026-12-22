@@ -2,11 +2,17 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type * as Games from "~/server/games";
 
 vi.mock("~/env", () => ({ env: { WEDGIETRACKER_API_KEY: "tracker-key" } }));
-vi.mock("~/server/cache", () => ({ invalidateWedgieData: vi.fn() }));
+const invalidateWedgieData = vi.fn();
+const invalidateGameData = vi.fn();
+vi.mock("~/server/cache", () => ({ invalidateWedgieData, invalidateGameData }));
 vi.mock("~/server/pace", () => ({
   calculatePace: vi.fn(() => ({ simplePace: 1, rmPace: 1, medianPace: 1 })),
 }));
-const syncIncomingGames = vi.fn();
+const syncIncomingGames = vi.fn(() => ({
+  created: 0,
+  updated: 0,
+  renamed: 0,
+}));
 vi.mock("~/server/games", async (importActual) => ({
   ...(await importActual<typeof Games>()),
   syncIncomingGames,
@@ -78,5 +84,31 @@ describe("POST /api/external newGames", () => {
     }
     expect(syncIncomingGames).not.toHaveBeenCalled();
     expect(updateSet).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/external clears only what the update changed", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("a game update leaves the wedgie pages alone", async () => {
+    await post({
+      newTotalGamesCount: 435,
+      newLiveGames: true,
+      newGames: [game()],
+    });
+    expect(invalidateGameData).toHaveBeenCalledOnce();
+    expect(invalidateWedgieData).not.toHaveBeenCalled();
+  });
+
+  it("a new wedgie count or a renamed game clears everything", async () => {
+    await post({ newWedgieCount: 29 });
+    syncIncomingGames.mockReturnValueOnce({
+      created: 0,
+      updated: 1,
+      renamed: 1,
+    });
+    await post({ newGames: [game()] });
+    expect(invalidateWedgieData).toHaveBeenCalledTimes(2);
+    expect(invalidateGameData).not.toHaveBeenCalled();
   });
 });

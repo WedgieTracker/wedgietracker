@@ -10,7 +10,7 @@ import { buildTeamStandings } from "~/server/db-helpers";
 
 async function getCachedAll() {
   "use cache";
-  cacheTag(CACHE_TAGS.WEDGIE_DATA);
+  cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
   cacheLife({ revalidate: 300 });
 
   const seasons = await db.query.season.findMany({
@@ -30,7 +30,7 @@ function leaders(list: { name: string; count: number }[]) {
 
 async function getCachedAllWithStats() {
   "use cache";
-  cacheTag(CACHE_TAGS.WEDGIE_DATA);
+  cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
   cacheLife({ revalidate: 300 });
 
   const seasons = await db.query.season.findMany({
@@ -88,7 +88,7 @@ async function getCachedAllWithStats() {
 
 async function getCachedAllWithGameCount() {
   "use cache";
-  cacheTag(CACHE_TAGS.WEDGIE_DATA);
+  cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
   cacheLife({ revalidate: 300 });
 
   const seasonsWithGames = await db.query.season.findMany({
@@ -105,7 +105,7 @@ async function getCachedAllWithGameCount() {
 
 async function getCachedSeasonalProgressChartData() {
   "use cache";
-  cacheTag(CACHE_TAGS.WEDGIE_DATA);
+  cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
   cacheLife({ revalidate: 300 });
 
   return db.query.season.findMany({
