@@ -183,7 +183,7 @@ export function WedgieFilters({
                   playerOrTeam: "",
                 })
               }
-              className="text-cream/70 hover:text-cream focus-visible:outline-cream absolute top-full left-1/2 mt-2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full text-xs font-extrabold whitespace-nowrap not-italic transition-colors [text-shadow:none] focus-visible:outline-2"
+              className="text-cream/70 hover:text-cream focus-visible:outline-cream absolute top-full left-1/2 mt-2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full font-sans text-xs font-extrabold whitespace-nowrap not-italic transition-colors [text-shadow:none] focus-visible:outline-2"
             >
               <svg
                 viewBox="0 0 12 12"

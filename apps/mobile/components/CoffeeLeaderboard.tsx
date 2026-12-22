@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   },
   listName: { flex: 1, minWidth: 0 },
   listCoffees: {
-    width: 40,
+    minWidth: 40,
     textAlign: "right",
     fontFamily: fonts.numerals,
     fontSize: 20,

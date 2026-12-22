@@ -53,6 +53,7 @@ export function WedgieRow({
       <View style={styles.numberCol}>
         <Text
           style={[styles.number, { color: wedgieNumberColour(wedgie.number) }]}
+          numberOfLines={1}
           allowFontScaling={false}
         >
           <Text style={styles.hash}>#</Text>
@@ -122,6 +123,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.numerals,
     fontSize: 36,
     lineHeight: 44,
+    // "#24" is a hair wider than the column, so it may run into the gap.
+    marginRight: -GAP,
     color: colors.cream,
   },
   // `text-[0.42em] opacity-55`, on the number's baseline.

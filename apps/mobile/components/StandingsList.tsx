@@ -120,7 +120,11 @@ export function StandingsList({
               key={group[0]!.name}
               style={[styles.single, index > 0 && styles.divider]}
             >
-              <Text style={styles.rank} allowFontScaling={false}>
+              <Text
+                style={styles.rank}
+                numberOfLines={1}
+                allowFontScaling={false}
+              >
                 {rank}
               </Text>
               <View style={styles.flex}>{row(group[0]!)}</View>
@@ -228,6 +232,7 @@ function TieGroup({
     >
       <Animated.Text
         style={[styles.rank, styles.tieRank, follow]}
+        numberOfLines={1}
         allowFontScaling={false}
       >
         {rank}
@@ -237,6 +242,8 @@ function TieGroup({
     </View>
   );
 }
+
+const RANK_OVERHANG = 14;
 
 const styles = StyleSheet.create({
   // `bg-panel border-violet/20 rounded-[20px] border px-4 py-1`
@@ -271,8 +278,10 @@ const styles = StyleSheet.create({
 
   // `grid-cols-[58px_1fr]`, the rank right-aligned in the first 24pt.
   single: { flexDirection: "row", alignItems: "center" },
+  // It starts in the card's padding, so "157" fits on one line.
   rank: {
-    width: 58,
+    width: 58 + RANK_OVERHANG,
+    marginLeft: -RANK_OVERHANG,
     paddingRight: 34,
     paddingTop: 3,
     textAlign: "right",
@@ -285,7 +294,7 @@ const styles = StyleSheet.create({
   tie: { flexDirection: "row" },
   tieRank: {
     alignSelf: "flex-start",
-    width: 38,
+    width: 38 + RANK_OVERHANG,
     paddingRight: 14,
     lineHeight: ROW_HEIGHT,
     paddingTop: 3,
