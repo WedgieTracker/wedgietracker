@@ -7,6 +7,7 @@ import { db } from "~/server/db";
 import { global, season, wedgie } from "@wedgietracker/core/schema";
 import { CACHE_TAGS } from "~/server/cache";
 import { buildTeamStandings } from "~/server/db-helpers";
+import { getOpeningSeason } from "~/server/opening-season";
 
 async function getCachedAll() {
   "use cache";
@@ -116,6 +117,9 @@ async function getCachedSeasonalProgressChartData() {
 
 export const seasonRouter = createTRPCRouter({
   getAll: publicProcedure.query(() => getCachedAll()),
+
+  /** The season All Wedgies and Standings open on. */
+  getOpening: publicProcedure.query(() => getOpeningSeason()),
 
   getAllWithStats: publicProcedure.query(() => getCachedAllWithStats()),
 

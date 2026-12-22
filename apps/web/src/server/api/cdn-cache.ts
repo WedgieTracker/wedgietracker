@@ -1,3 +1,4 @@
+import { GAME_DATA_PATHS } from "@wedgietracker/core/utils/gameDataPaths";
 import { CACHE_TAGS } from "~/server/cache";
 
 /**
@@ -19,6 +20,7 @@ export const CDN_CACHEABLE_PATHS: ReadonlySet<string> = new Set([
   "donations.getSeasonCoffees",
   "donations.getCoffeeBoard",
   "season.getAll",
+  "season.getOpening",
   "season.getAllWithStats",
   "season.getAllWithGameCount",
   "season.getSeasonalProgressChartData",
@@ -53,19 +55,6 @@ export const CDN_CACHE_CONTROL =
   "public, max-age=86400, stale-while-revalidate=604800";
 
 export const CDN_CACHE_TAG = `${CACHE_TAGS.WEDGIE_DATA},${CACHE_TAGS.COFFEES}`;
-
-/** The cacheable queries that also read the games or the season's totals (GAME_DATA in cache.ts). */
-export const GAME_DATA_PATHS: ReadonlySet<string> = new Set([
-  "admin.getGlobal",
-  "season.getAll",
-  "season.getAllWithStats",
-  "season.getAllWithGameCount",
-  "season.getSeasonalProgressChartData",
-  "wedgie.getStats",
-  "wedgie.getNerdStats",
-  "wedgie.getNerdExtras",
-  "wedgie.getPaceBreakdown",
-]);
 
 export interface CdnCacheMetaInput {
   type: "query" | "mutation" | "subscription" | "unknown";

@@ -36,6 +36,7 @@ describe("isCdnCacheable", () => {
         paths: [
           "admin.getGlobal",
           "season.getAllWithStats",
+          "season.getOpening",
           "wedgie.getAll",
           "wedgie.getBySeason",
           "donations.getSeasonCoffees",
@@ -85,6 +86,14 @@ describe("cdnCacheResponseMeta", () => {
       "wedgie-data,coffees,game-data",
     );
     expect(meta.headers?.has("Cache-Control")).toBe(false);
+  });
+
+  it("keeps the All Wedgies and Standings batches through a game update", () => {
+    for (const path of ["wedgie.getBySeason", "wedgie.getSeasonStandings"]) {
+      const paths = ["season.getOpening", path, "wedgie.getAll"];
+      const meta = cdnCacheResponseMeta({ ...ok, paths });
+      expect(meta.headers?.get("Vercel-Cache-Tag")).toBe("wedgie-data,coffees");
+    }
   });
 
   it("returns no headers when not cacheable", () => {

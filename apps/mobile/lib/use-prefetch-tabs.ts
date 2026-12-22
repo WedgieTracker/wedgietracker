@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { useTRPC } from "@/lib/api";
-import { useSeasonFallback } from "@/lib/use-season-fallback";
+import { DEFAULT_SEASON, useSeasonFallback } from "@/lib/use-season-fallback";
 import { useQueryClient } from "@tanstack/react-query";
 
 /**
@@ -15,24 +15,13 @@ import { useQueryClient } from "@tanstack/react-query";
  *
  * The inputs must match each screen's own query exactly, or the prefetch
  * fills a cache entry nobody reads. Both list screens open on the same season
- * this computes, see `openingSeason` in all-wedgies.tsx and `initialSeason` in
- * standings.tsx.
+ * this computes, see `openingSeason` in use-season-fallback.ts.
  */
 export function usePrefetchTabs(): void {
   const api = useTRPC();
   const queryClient = useQueryClient();
-  const {
-    global,
-    defaultSeason,
-    previousSeason,
-    shouldShowPreviousSeason,
-    isLoading,
-  } = useSeasonFallback();
-
-  const season =
-    (shouldShowPreviousSeason ? previousSeason?.name : undefined) ??
-    global?.currentSeason?.name ??
-    defaultSeason;
+  const { openingSeason, isLoading } = useSeasonFallback();
+  const season = openingSeason ?? DEFAULT_SEASON;
 
   useEffect(() => {
     if (isLoading) return;

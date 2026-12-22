@@ -41,15 +41,12 @@ export default function StandingsScreen() {
   const contentRef = useRef<React.ComponentRef<typeof View>>(null);
   const params = useLocalSearchParams<{ season?: string }>();
   const {
-    global,
+    openingSeason,
     previousSeason,
-    shouldShowPreviousSeason,
     isLoading: isLoadingSeasonData,
+    isError: isSeasonError,
+    refetch: refetchSeason,
   } = useSeasonFallback();
-
-  const initialSeason =
-    (shouldShowPreviousSeason ? previousSeason?.name : undefined) ??
-    global?.currentSeason?.name;
 
   const fromParam = (p: string | undefined) =>
     p === undefined ? undefined : p === "all" ? "" : seasonFromParam(p);
@@ -69,7 +66,7 @@ export default function StandingsScreen() {
   const [open, setOpen] = useState(false);
 
   // Until a season is picked by hand, follow the one the page opens on.
-  const season = selectedSeason ?? initialSeason;
+  const season = selectedSeason ?? openingSeason;
 
   const standings = useQuery(
     api.wedgie.getSeasonStandings.queryOptions(
@@ -110,7 +107,12 @@ export default function StandingsScreen() {
     />
   );
 
+  const retry = () => {
+    void (season === undefined ? refetchSeason() : standings.refetch());
+  };
   const loading = isLoadingSeasonData || standings.isPending;
+  // Without a season to open on, the standings are never asked for.
+  const noSeason = season === undefined && isSeasonError;
   const teamsShown = wide || tab === "teams";
 
   return (
@@ -121,7 +123,7 @@ export default function StandingsScreen() {
       refreshControl={
         <RefreshControl
           refreshing={standings.isRefetching}
-          onRefresh={() => void standings.refetch()}
+          onRefresh={retry}
           tintColor={colors.cream}
         />
       }
@@ -182,17 +184,17 @@ export default function StandingsScreen() {
         </FilterSheet>
       ) : null}
 
-      {shouldShowPreviousSeason && season === previousSeason?.name ? (
+      {previousSeason && season === previousSeason ? (
         <View style={styles.notice}>
           <Text style={styles.noticeText}>
-            Current season has no wedgies yet. Showing {previousSeason?.name}{" "}
-            season standings.
+            Current season has no wedgies yet. Showing {previousSeason} season
+            standings.
           </Text>
         </View>
       ) : null}
 
-      {standings.error ? (
-        <ErrorState onRetry={() => void standings.refetch()} />
+      {standings.error || noSeason ? (
+        <ErrorState onRetry={retry} />
       ) : (
         <View style={[standings.isPlaceholderData && styles.stale]}>
           <PlayersTeams

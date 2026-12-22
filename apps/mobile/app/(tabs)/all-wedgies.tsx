@@ -48,9 +48,8 @@ export default function AllWedgiesScreen() {
   const cellWidth = (Math.min(width, 1000) - 32 - GAP) / 2;
   const cell = wide ? { width: cellWidth } : undefined;
   const {
-    global,
+    openingSeason,
     previousSeason,
-    shouldShowPreviousSeason,
     isLoading: isLoadingSeasonData,
   } = useSeasonFallback();
 
@@ -91,9 +90,6 @@ export default function AllWedgiesScreen() {
 
   // The page opens on the current season, or the last one with wedgies when
   // the current one has none yet.
-  const openingSeason =
-    (shouldShowPreviousSeason ? previousSeason?.name : undefined) ??
-    global?.currentSeason?.name;
   useEffect(() => {
     if (seasonTouched || !openingSeason) return;
     setFilters((prev) => ({ ...prev, season: openingSeason }));
@@ -202,12 +198,11 @@ export default function AllWedgiesScreen() {
               all={all.data ?? null}
             />
 
-            {shouldShowPreviousSeason &&
-            filters.season === previousSeason?.name ? (
+            {previousSeason && filters.season === previousSeason ? (
               <View style={styles.notice}>
                 <Text style={styles.noticeText}>
-                  Current season has no wedgies yet. Showing{" "}
-                  {previousSeason?.name} season wedgies.
+                  Current season has no wedgies yet. Showing {previousSeason}{" "}
+                  season wedgies.
                 </Text>
               </View>
             ) : null}
