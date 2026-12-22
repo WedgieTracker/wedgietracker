@@ -8,7 +8,7 @@ import { CACHE_TAGS } from "~/server/cache";
  * Every procedure here must return the same data for every caller with the
  * same input (the input is part of the URL, so the CDN keys on it): no
  * session, header or cookie dependent branches. Each one must also be cached
- * under the `wedgie-data` tag, which every write path purges, so a new or
+ * under the `wedgie-data` tag, which every wedgie write purges, so a new or
  * edited wedgie shows at once, or under `coffees` for the coffee queries,
  * which every coffee write purges (the app reads them straight after buying).
  * Responses carry both tags, so a batch mixing the two is purged by either. A batch with a query
@@ -43,9 +43,9 @@ export const CDN_CACHEABLE_PATHS: ReadonlySet<string> = new Set([
  * so `Cache-Control` keeps Vercel's default (`public, max-age=0, must-revalidate`) and browsers
  * never cache these responses.
  *
- * The data only changes when the admin panel or the Raspberry Pi writes, and every write path
- * calls `invalidateWedgieData()`, which purges the `wedgie-data` tag from the CDN as well as from
- * Next's cache. The TTL is therefore a safety net for a missed purge: fresh for a day, like the
+ * The data only changes when the admin panel or the Raspberry Pi writes, and every write
+ * path calls `invalidateWedgieData()` or, for a game update, `invalidateGameData()`, which purge
+ * their tag from the CDN as well as from Next's cache. The TTL is therefore a safety net for a missed purge: fresh for a day, like the
  * pages (the "wedgie" profile in next.config.js), then served stale while one background
  * revalidation per region refreshes it.
  */
