@@ -66,6 +66,9 @@ export function WaveCounterPanel({
               // for the lean of the last digit.
               lineHeight: t.bigNumber * 1.2,
               paddingRight: t.bigNumber * 0.08,
+              // Wider than the card's content: "28" is, by a hair, and iOS then
+              // cuts it to "2...". This fits any two digits.
+              marginHorizontal: -t.bigNumber * 0.25,
               // Evens the gaps to the headline above and WEDGIES below.
               transform: [{ translateY: t.bigNumber * 0.1 }],
               marginTop: -t.bigNumber * 0.11,
