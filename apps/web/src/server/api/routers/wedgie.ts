@@ -192,9 +192,9 @@ async function getCachedLatestWedgies() {
   return wedgies.map((w) => ({ ...w, types: typesMap.get(w.id) ?? [] }));
 }
 
-export async function getCachedStats() {
+async function getCachedStats() {
   "use cache";
-  cacheTag(CACHE_TAGS.WEDGIE_DATA);
+  cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
   cacheLife("wedgie");
 
   const globalSettings = await db.query.global.findFirst({
@@ -338,7 +338,7 @@ async function getCachedSeasonStandings(
 
 async function getCachedNerdStats() {
   "use cache";
-  cacheTag(CACHE_TAGS.WEDGIE_DATA);
+  cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
   cacheLife("wedgie");
 
   const globalRow = await db.query.global.findFirst({
@@ -479,7 +479,7 @@ async function getCachedNerdStats() {
  */
 async function getCachedPaceBreakdown() {
   "use cache";
-  cacheTag(CACHE_TAGS.WEDGIE_DATA);
+  cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
   cacheLife("wedgie");
 
   const globalRow = await db.query.global.findFirst({

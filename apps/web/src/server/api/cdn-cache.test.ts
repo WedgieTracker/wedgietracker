@@ -81,7 +81,9 @@ describe("cdnCacheResponseMeta", () => {
     expect(meta.headers?.get("Vercel-CDN-Cache-Control")).toBe(
       CDN_CACHE_CONTROL,
     );
-    expect(meta.headers?.get("Vercel-Cache-Tag")).toBe("wedgie-data,coffees");
+    expect(meta.headers?.get("Vercel-Cache-Tag")).toBe(
+      "wedgie-data,coffees,game-data",
+    );
     expect(meta.headers?.has("Cache-Control")).toBe(false);
   });
 

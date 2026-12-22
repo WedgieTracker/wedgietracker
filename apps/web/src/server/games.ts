@@ -188,7 +188,7 @@ function isSameGame(row: Game, name: string) {
 /**
  * Brings a stored game up to date with what the caller sent: its name, teams,
  * day, tip-off (when tipUtc is sent) and live state. A new name is written onto the game's wedgies too, so
- * wedgie.game_name keeps matching game.name.
+ * wedgie.game_name keeps matching game.name. Says whether that happened.
  */
 async function updateKnownGame(db: typeof Db, row: Game, g: IncomingGame) {
   let name = g.name;
@@ -225,6 +225,7 @@ async function updateKnownGame(db: typeof Db, row: Game, g: IncomingGame) {
         .where(or(eq(wedgie.gameId, row.id), eq(wedgie.gameName, row.name)));
     }
   });
+  return name !== row.name;
 }
 
 /**
@@ -241,9 +242,11 @@ async function updateKnownGame(db: typeof Db, row: Game, g: IncomingGame) {
 export async function syncIncomingGames(
   db: typeof Db,
   incoming: IncomingGame[],
-): Promise<{ created: number; updated: number }> {
+): Promise<{ created: number; updated: number; renamed: number }> {
   let created = 0;
   let updated = 0;
+  // Games given a new name, which is written onto their wedgies too
+  let renamed = 0;
 
   for (const g of incoming) {
     const nbaId = parseNbaGameId(g.id ?? g.gameId);
@@ -252,7 +255,7 @@ export async function syncIncomingGames(
     if (id != null) {
       const byId = await db.query.game.findFirst({ where: eq(game.id, id) });
       if (byId && isSameGame(byId, g.name)) {
-        await updateKnownGame(db, byId, g);
+        if (await updateKnownGame(db, byId, g)) renamed++;
         if (byId.idSource === "derived") {
           // the NBA has now sent the id that was worked out for this game
           await db
@@ -321,5 +324,5 @@ export async function syncIncomingGames(
   if (created > 0 || updated > 0) {
     console.log(`Games: ${created} added, ${updated} updated`);
   }
-  return { created, updated };
+  return { created, updated, renamed };
 }
