@@ -397,18 +397,23 @@ async function getCachedNerdStats() {
   const hideGamesSinceLastWedgie =
     currentSeasonWedgies < (globalRow?.currentTotalWedgies ?? 0);
 
-  const seasons = await db.query.season.findMany({
-    where: and(ne(season.name, "GEMS"), ne(season.name, currentSeason!)),
-    with: { wedgies: true },
+  // Counted by the database, instead of reading every past wedgie in full.
+  const seasons = await db
+    .select({
+      name: season.name,
+      totalGames: season.totalGames,
+      wedgies: count(wedgie.id),
+    })
+    .from(season)
+    .leftJoin(wedgie, eq(wedgie.seasonName, season.name))
+    .where(and(ne(season.name, "GEMS"), ne(season.name, currentSeason!)))
+    .groupBy(season.id)
     // oldest first: recent seasons count more in the normal rate
-    orderBy: asc(season.name),
-  });
+    .orderBy(asc(season.name));
 
   const seasonRates = seasons.flatMap((s) => {
-    const rate = s.totalGames > 0 ? s.wedgies.length / s.totalGames : 0;
-    return rate > 0
-      ? [{ wedgies: s.wedgies.length, games: s.totalGames, rate }]
-      : [];
+    const rate = s.totalGames > 0 ? s.wedgies / s.totalGames : 0;
+    return rate > 0 ? [{ wedgies: s.wedgies, games: s.totalGames, rate }] : [];
   });
 
   // A normal season as the pace counts it (server/pace.ts): each season's rate
@@ -418,15 +423,12 @@ async function getCachedNerdStats() {
   );
 
   const totalSeasonsOverall = seasons.length;
-  const totalWedgiesOverall = seasons.reduce(
-    (acc, s) => acc + s.wedgies.length,
-    0,
-  );
+  const totalWedgiesOverall = seasons.reduce((acc, s) => acc + s.wedgies, 0);
   const totalGamesOverall = seasons.reduce((acc, s) => acc + s.totalGames, 0);
   const globalGames = globalRow?.currentTotalGames ?? 0;
 
   const previousRecord =
-    seasons.length > 0 ? Math.max(...seasons.map((s) => s.wedgies.length)) : 0;
+    seasons.length > 0 ? Math.max(...seasons.map((s) => s.wedgies)) : 0;
 
   return {
     currentSeason: currentSeason ?? "2026/27",
