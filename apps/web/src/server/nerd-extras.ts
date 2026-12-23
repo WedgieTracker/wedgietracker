@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { asc, eq, ne } from "drizzle-orm";
+import { asc, eq, inArray, ne, sql } from "drizzle-orm";
 import {
   game,
   type as typeTable,
@@ -18,6 +18,25 @@ export async function getNerdExtras() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
   cacheLife("wedgie");
+
+  // Every game's place in the order they were played, so the drought is counted
+  // from the places and only the games with a wedgie are read. Reading all
+  // 16,000 or so was the page's most expensive query.
+  const placed = db
+    .select({
+      id: game.id,
+      name: game.name,
+      homeTeam: game.homeTeam,
+      awayTeam: game.awayTeam,
+      gameDate: game.gameDate,
+      createdAt: game.createdAt,
+      place:
+        sql<number>`row_number() over (order by ${game.createdAt}, ${game.name})`.as(
+          "place",
+        ),
+    })
+    .from(game)
+    .as("placed");
 
   const [wedgies, typeRows, games] = await Promise.all([
     db
@@ -38,16 +57,18 @@ export async function getNerdExtras() {
       .innerJoin(wedgie, eq(wedgie.id, wedgieToType.wedgieId))
       .where(ne(wedgie.seasonName, "GEMS")),
     db
-      .select({
-        id: game.id,
-        name: game.name,
-        homeTeam: game.homeTeam,
-        awayTeam: game.awayTeam,
-        gameDate: game.gameDate,
-        createdAt: game.createdAt,
-      })
-      .from(game)
-      .orderBy(asc(game.createdAt), asc(game.name)),
+      .select()
+      .from(placed)
+      .where(
+        inArray(
+          placed.id,
+          db
+            .select({ id: wedgie.gameId })
+            .from(wedgie)
+            .where(ne(wedgie.seasonName, "GEMS")),
+        ),
+      )
+      .orderBy(asc(placed.place)),
   ]);
 
   const positions = wedgies.flatMap((w) => {
@@ -105,14 +126,11 @@ export async function getNerdExtras() {
     toPlayer: "",
     toDate: "",
   };
-  let run = 0;
-  let last: { player: string; date: string } | null = null;
+  let last: { player: string; date: string; place: number } | null = null;
   for (const g of games) {
     const hit = byGame.get(g.id);
-    if (!hit) {
-      run++;
-      continue;
-    }
+    if (!hit) continue;
+    const run = last ? g.place - last.place - 1 : 0;
     if (last && run > drought.games) {
       drought = {
         games: run,
@@ -122,10 +140,10 @@ export async function getNerdExtras() {
         toDate: g.gameDate ?? g.createdAt.slice(0, 10),
       };
     }
-    run = 0;
     last = {
       player: hit.players.at(-1)!,
       date: g.gameDate ?? g.createdAt.slice(0, 10),
+      place: g.place,
     };
   }
 
