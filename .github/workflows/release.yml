@@ -39,7 +39,11 @@ jobs:
       - name: Get latest version
         id: latest
         run: |
-          LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "0.0.0")
+          # The highest version, not `git describe`: after a manual release the
+          # same commit also has its merge's tag, and describe picked that one
+          # (0.7.124 over 1.1.0), so the numbers went on from 0.7.
+          LATEST_TAG=$(git tag --merged HEAD --sort=-v:refname | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
+          LATEST_TAG=${LATEST_TAG:-0.0.0}
           echo "latest_tag=${LATEST_TAG}" >> $GITHUB_OUTPUT
 
       - name: Determine version bump
