@@ -249,7 +249,7 @@ Both commands are restricted to repo owners, members, and collaborators.
 
 **Auto-labeling**: PRs are automatically labeled based on changed files (e.g. `ci`, `docs`, `tests`, `admin`, `api`, `components`, `server`, `config`, `dependencies`).
 
-**Releases**: Automatic semantic versioning on push to `main` based on commit message prefixes (`feat:` for minor, `BREAKING` for major, otherwise patch).
+**Releases**: Every push to `main` bumps the patch of the highest version so far. A minor, a major or an exact version is chosen by running the Release workflow by hand.
 
 ## Contributing
 
