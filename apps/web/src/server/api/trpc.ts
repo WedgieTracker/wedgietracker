@@ -12,7 +12,6 @@ import superjson from "superjson";
 import { cache } from "react";
 import { z, ZodError } from "zod";
 
-import { auth } from "~/server/auth";
 import { isAllowedEmail } from "~/server/auth/allowlist";
 import { db } from "~/server/db";
 
@@ -31,7 +30,11 @@ import { db } from "~/server/db";
 export const createTRPCContext = async (opts: { headers?: Headers }) => {
   return {
     db,
-    getSession: cache(() => auth()),
+    // Loaded only when a protected procedure asks, so public calls start without Auth.js.
+    getSession: cache(async () => {
+      const { auth } = await import("~/server/auth");
+      return auth();
+    }),
     ...opts,
   };
 };

@@ -32,7 +32,7 @@ const config = {
   htmlLimitedBots:
     /facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|redditbot|tumblr|vkShare|quora link preview|bitlybot/,
   // @wedgietracker/core ships raw TypeScript from the workspace
-  transpilePackages: ["@wedgietracker/core"],
+  transpilePackages: ["@wedgietracker/core", "@libsql/client"],
   async headers() {
     // The files in public/ have no content hash in their names, so Vercel
     // sends them with max-age=0 and browsers ask for them again on every page.

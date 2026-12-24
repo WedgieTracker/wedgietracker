@@ -3,7 +3,6 @@ import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { coffeeCheckout, global, season } from "@wedgietracker/core/schema";
 import { db } from "~/server/db";
 import { CACHE_TAGS } from "~/server/cache";
-import { stripe } from "~/server/services/stripe";
 import { saveStripeBoardDetails } from "~/server/coffee-board";
 
 /** Coffees are $1 each. */
@@ -42,6 +41,8 @@ export async function recordCoffeeCheckout(
 ): Promise<number | null> {
   if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null;
 
+  // Loaded here, not at the top: every page with the scoreboard imports this file.
+  const { stripe } = await import("~/server/services/stripe");
   const session = await stripe.checkout.sessions.retrieve(sessionId);
   // Only real payments count: a test-mode checkout (a test key on a machine
   // pointed at the real database) must never reach the scoreboard.
