@@ -1,10 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
-import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import type Stripe from "stripe";
 import { coffeeCheckout, global } from "@wedgietracker/core/schema";
 import { db } from "~/server/db";
-import { CACHE_TAGS } from "~/server/cache";
+import { CACHE_TAGS, invalidateCoffees } from "~/server/cache";
 import { tellButler } from "~/server/services/butler";
 
 /** The longest name the leaderboard takes, here, on Stripe and in the app. */
@@ -94,6 +94,7 @@ export function stripeBoardName(session: Stripe.Checkout.Session) {
 export async function saveStripeBoardDetails(
   sessionId: string,
   session: Stripe.Checkout.Session,
+  refresh: () => void = invalidateCoffees,
 ) {
   const email = session.customer_details?.email;
   if (email) {
@@ -122,7 +123,7 @@ export async function saveStripeBoardDetails(
     if (saved.length) tellButler("coffee-names");
   }
   // The donor key regroups the board, so it shows on the next read.
-  if (email || name) revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+  if (email || name) refresh();
 }
 
 /**
@@ -155,7 +156,7 @@ export async function saveAppBoardDetails(
       .returning({ sessionId: coffeeCheckout.sessionId });
     if (saved.length) tellButler("coffee-names");
   }
-  if (installId || clean) revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+  if (installId || clean) invalidateCoffees();
 }
 
 /**
@@ -184,7 +185,7 @@ export async function setBoardName(key: string, raw: string | null) {
       nameStatus: name ? (unchanged ? row.nameStatus : "pending") : null,
     })
     .where(eq(coffeeCheckout.sessionId, key));
-  revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+  invalidateCoffees();
   if (name && !unchanged) tellButler("coffee-names");
   return true;
 }
@@ -311,7 +312,7 @@ export async function setBoardNameStatus(
         sql`${coffeeCheckout.displayName} is not null`,
       ),
     );
-  revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+  invalidateCoffees();
 }
 
 export type NameDecision =
@@ -370,7 +371,7 @@ export async function decideBoardName(
     )
     .returning({ sessionId: coffeeCheckout.sessionId });
   if (changed.length === 0) return conflict;
-  revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+  invalidateCoffees();
   return { result: "ok" };
 }
 

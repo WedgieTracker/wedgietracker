@@ -29,6 +29,14 @@ export function invalidateWedgieData() {
 }
 
 /**
+ * After a coffee is counted or its leaderboard details change. Next refuses this while a page is
+ * being drawn, so a page passes it to `after()` instead.
+ */
+export function invalidateCoffees() {
+  revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+}
+
+/**
  * After a tracker update that only moved the games and the season's totals (games, minutes, FGA,
  * possessions, pace, live or not). It comes about ten times a night, and clearing everything made
  * every one of the 860 or so wedgie pages be built again on its next visit, for numbers they don't
