@@ -1,7 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
-import { stripe } from "~/server/services/stripe";
 import { recordAppStoreCoffee, saveAppBoardName } from "~/server/app-store";
 import { getSeasonCoffees, recordCoffeeCheckout } from "~/server/coffees";
 import { getSeasonWedgieCount } from "~/server/season-wedgies";
@@ -14,7 +13,6 @@ import {
   setBoardName,
   setBoardNameStatus,
 } from "~/server/coffee-board";
-import { addNewsletterSubscriber } from "~/server/services/email";
 
 export const donationsRouter = createTRPCRouter({
   createCheckoutSession: publicProcedure
@@ -29,6 +27,7 @@ export const donationsRouter = createTRPCRouter({
         process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
           ? `https://${process.env.VERCEL_URL}`
           : process.env.NEXTAUTH_URL;
+      const { stripe } = await import("~/server/services/stripe");
       const session = await stripe.checkout.sessions.create({
         line_items: [
           {
@@ -132,9 +131,12 @@ export const donationsRouter = createTRPCRouter({
 
       let recap: "added" | "already" | "skipped" = "skipped";
       if (input.recap) {
+        const { stripe } = await import("~/server/services/stripe");
         const session = await stripe.checkout.sessions.retrieve(sessionId);
         const email = session.customer_details?.email;
         if (email) {
+          const { addNewsletterSubscriber } =
+            await import("~/server/services/email");
           recap = (await addNewsletterSubscriber(email)) ? "added" : "already";
         }
       }
