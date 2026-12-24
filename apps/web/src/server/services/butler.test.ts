@@ -43,10 +43,38 @@ describe("tellButler", () => {
     expect(after).not.toHaveBeenCalled();
   });
 
+  it("tries once more when Butler can't be reached, and not when it refuses", async () => {
+    vi.useFakeTimers();
+    tellButler("wedgies");
+    for (const failure of [
+      () => fetchMock.mockRejectedValueOnce(new Error("offline")),
+      () => fetchMock.mockResolvedValueOnce({ ok: false, status: 502 }),
+    ]) {
+      fetchMock.mockClear();
+      failure();
+      const sent = queued[0]!();
+      await vi.runAllTimersAsync();
+      await sent;
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    }
+    expect(logged).not.toHaveBeenCalled();
+
+    fetchMock.mockClear();
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 401 });
+    await queued[0]!();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+
   it("only logs when Butler is down, refuses, or there is no request", async () => {
+    vi.useFakeTimers();
     tellButler("coffee-names");
     fetchMock.mockRejectedValueOnce(new Error("offline"));
-    await expect(queued[0]!()).resolves.toBeUndefined();
+    fetchMock.mockRejectedValueOnce(new Error("offline"));
+    const sent = queued[0]!();
+    await vi.runAllTimersAsync();
+    await expect(sent).resolves.toBeUndefined();
+    vi.useRealTimers();
     fetchMock.mockResolvedValueOnce({ ok: false, status: 302 });
     await expect(queued[0]!()).resolves.toBeUndefined();
     after.mockImplementationOnce(() => {

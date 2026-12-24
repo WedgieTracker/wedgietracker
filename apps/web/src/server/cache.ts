@@ -1,5 +1,7 @@
 import { revalidateTag } from "next/cache";
 
+import { tellButler } from "~/server/services/butler";
+
 export const CACHE_TAGS = {
   /** Everything that reads wedgies, players, teams, seasons or games. */
   WEDGIE_DATA: "wedgie-data",
@@ -22,6 +24,8 @@ export function invalidateWedgieData() {
   // (see ~/server/api/cdn-cache.ts). Every write path must call this,
   // or invalidateGameData below when only the games or the totals changed.
   revalidateTag(CACHE_TAGS.WEDGIE_DATA, { expire: 0 });
+  // Butler reads the night's recap again when a wedgie changes, instead of asking all night.
+  tellButler("wedgies");
 }
 
 /**
