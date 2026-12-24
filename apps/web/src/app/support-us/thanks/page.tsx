@@ -1,5 +1,7 @@
 import Link from "~/components/shared/HoverLink";
+import { after } from "next/server";
 import { Suspense } from "react";
+import { invalidateCoffees } from "~/server/cache";
 import { recordCoffeeCheckout } from "~/server/coffees";
 import { getBoardName, sessionIdFromClaim } from "~/server/coffee-board";
 import { PageLayout } from "~/components/layout/PageLayout";
@@ -34,7 +36,11 @@ async function Thanks({ searchParams }: { searchParams: Params }) {
   let coffees: number | null = null;
   if (sessionId) {
     try {
-      coffees = await recordCoffeeCheckout(sessionId);
+      // The scoreboard is refreshed once the page is sent: Next throws if it is done while drawing
+      // it, and the form below was then missing.
+      coffees = await recordCoffeeCheckout(sessionId, () =>
+        after(invalidateCoffees),
+      );
     } catch (error) {
       console.error("Couldn't record a coffee checkout", error);
     }

@@ -1,8 +1,8 @@
 import { and, eq, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
-import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { coffeeCheckout, global, season } from "@wedgietracker/core/schema";
 import { db } from "~/server/db";
-import { CACHE_TAGS } from "~/server/cache";
+import { CACHE_TAGS, invalidateCoffees } from "~/server/cache";
 import { saveStripeBoardDetails } from "~/server/coffee-board";
 
 /** Coffees are $1 each. */
@@ -35,9 +35,11 @@ export async function getSeasonCoffees(): Promise<{
  * session is read back from Stripe, so only a paid, live-mode coffee counts, and the
  * session id is kept so a refreshed thanks page doesn't count it again.
  * Returns how many coffees the checkout was for, or null if it isn't one.
+ * A page can't refresh the scoreboard while it is being drawn, so it passes its own `refresh`.
  */
 export async function recordCoffeeCheckout(
   sessionId: string,
+  refresh: () => void = invalidateCoffees,
 ): Promise<number | null> {
   if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null;
 
@@ -56,10 +58,10 @@ export async function recordCoffeeCheckout(
   const coffees = Math.round((session.amount_subtotal ?? 0) / COFFEE_CENTS);
   if (coffees < 1) return null;
 
-  const added = await addSeasonCoffees(sessionId, coffees);
+  const added = await addSeasonCoffees(sessionId, coffees, refresh);
   if (added === "no-season") return null;
   // On every visit, not only the first: it only fills in what's missing.
-  await saveStripeBoardDetails(sessionId, session);
+  await saveStripeBoardDetails(sessionId, session, refresh);
   return coffees;
 }
 
@@ -71,6 +73,7 @@ export async function recordCoffeeCheckout(
 export async function addSeasonCoffees(
   key: string,
   coffees: number,
+  refresh: () => void = invalidateCoffees,
 ): Promise<"added" | "duplicate" | "no-season"> {
   const settings = await db.query.global.findFirst({
     where: eq(global.id, 1),
@@ -94,7 +97,7 @@ export async function addSeasonCoffees(
   });
 
   if (!added) return "duplicate";
-  revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+  refresh();
   return "added";
 }
 
@@ -151,7 +154,7 @@ export async function refundSeasonCoffees(
   });
 
   if (refunded === null) return unchangedOrUnknown(key);
-  revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+  invalidateCoffees();
   return { status: "changed", coffees: refunded };
 }
 
@@ -194,7 +197,7 @@ export async function restoreSeasonCoffees(
   });
 
   if (restored === null) return unchangedOrUnknown(key);
-  revalidateTag(CACHE_TAGS.COFFEES, { expire: 0 });
+  invalidateCoffees();
   return { status: "changed", coffees: restored };
 }
 

@@ -24,10 +24,11 @@ vi.mock("~/server/db", async () => {
   const client = createClient({ url: `file:${dbDir}/test.db` });
   return { client, db: drizzle(client, { schema }) };
 });
+const revalidateTag = vi.fn();
 vi.mock("next/cache", () => ({
   cacheLife: () => undefined,
   cacheTag: () => undefined,
-  revalidateTag: () => undefined,
+  revalidateTag,
 }));
 vi.stubEnv("AUTH_SECRET", "test-secret");
 
@@ -125,6 +126,17 @@ describe("names from Stripe and the thanks page", () => {
       name_status: "pending",
       donor_key: board.donorKeyForEmail("fan@example.com"),
     });
+  });
+
+  it("leaves the refresh to a page that asks to do it later", async () => {
+    // Next throws when a page calls revalidateTag while it is being drawn.
+    revalidateTag.mockClear();
+    const refresh = vi.fn();
+    await board.saveStripeBoardDetails("cs_live_a", withName("Betty"), refresh);
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(revalidateTag).not.toHaveBeenCalled();
+    await board.saveStripeBoardDetails("cs_live_a", withName("Betty"));
+    expect(revalidateTag).toHaveBeenCalledOnce();
   });
 
   it("never lets a later Stripe visit overwrite the name from the form", async () => {
