@@ -21,12 +21,3 @@ export async function CoffeeScoreboardLive({
     />
   );
 }
-
-/** The board's shape with nothing in it, held while the numbers load. */
-export function CoffeeScoreboardSkeleton() {
-  return (
-    <div aria-hidden="true" className="invisible w-full">
-      <CoffeeScoreboard season="0000/00" coffees={0} wedgies={0} />
-    </div>
-  );
-}

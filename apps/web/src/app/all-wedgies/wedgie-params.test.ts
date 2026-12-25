@@ -13,7 +13,7 @@ describe("wedgieParams", () => {
   ]);
 
   it("builds only the wedgies there are for past seasons", () => {
-    expect(of(params, "2025").map((p) => p.number)).toEqual(["1", "2"]);
+    expect(of(params, "2025").map((p) => p.number)).toEqual(["0", "1", "2"]);
   });
 
   it("builds the numbers to come for the latest season and the next, each once", () => {
@@ -22,10 +22,17 @@ describe("wedgieParams", () => {
       ["2027", "28"],
     ] as const) {
       const season = of(params, start);
-      expect(season).toHaveLength(NUMBERS_AHEAD);
-      expect(new Set(season.map((p) => p.number)).size).toBe(NUMBERS_AHEAD);
+      expect(season).toHaveLength(NUMBERS_AHEAD + 1);
+      expect(new Set(season.map((p) => p.number)).size).toBe(NUMBERS_AHEAD + 1);
       expect(season.every((p) => p.end === end)).toBe(true);
     }
+  });
+
+  it("lists No. 0 first in every season, so no wedgie's data is kept in a partial page", () => {
+    const first = new Map<string, string>();
+    for (const p of params)
+      if (!first.has(p.start)) first.set(p.start, p.number);
+    expect([...first.values()]).toEqual(["0", "0", "0"]);
   });
 
   it("keeps a wedgie past the numbers built ahead", () => {

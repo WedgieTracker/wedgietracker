@@ -167,7 +167,7 @@ export async function POST(request: Request) {
     await syncWedgieTypes(db, created.id, types);
   }
   await maybeUpdateGlobalWedgieCount(db, data.seasonName);
-  invalidateWedgieData();
+  invalidateWedgieData([data]);
 
   return NextResponse.json({ created: true, wedgie: created });
 }
@@ -250,7 +250,7 @@ export async function PATCH(request: Request) {
   if (types) {
     await syncWedgieTypes(db, existing.id, types);
   }
-  invalidateWedgieData();
+  invalidateWedgieData([existing]);
   return NextResponse.json({ wedgie: updated, ...(types && { types }) });
 }
 
@@ -274,6 +274,6 @@ export async function DELETE(request: Request) {
   if (!deleted) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  invalidateWedgieData();
+  invalidateWedgieData([deleted]);
   return NextResponse.json({ deleted: true, wedgie: deleted });
 }
