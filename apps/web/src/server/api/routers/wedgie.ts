@@ -617,7 +617,7 @@ export const wedgieRouter = createTRPCRouter({
 
       await maybeUpdateGlobalWedgieCount(ctx.db, input.seasonName);
 
-      invalidateWedgieData();
+      invalidateWedgieData([record]);
 
       return created;
     }),
@@ -680,6 +680,10 @@ export const wedgieRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const typeNames = input.data.types;
       const record = await wedgieRecord(ctx.db, input.data);
+      const before = await ctx.db.query.wedgie.findFirst({
+        where: eq(wedgie.id, input.id),
+        columns: { seasonName: true, number: true },
+      });
 
       const [updated] = await ctx.db
         .update(wedgie)
@@ -693,7 +697,8 @@ export const wedgieRouter = createTRPCRouter({
 
       await maybeUpdateGlobalWedgieCount(ctx.db, input.data.seasonName);
 
-      invalidateWedgieData();
+      // Its old address too, in case its season or number changed
+      invalidateWedgieData(before ? [before, record] : undefined);
 
       return updated;
     }),
@@ -705,7 +710,7 @@ export const wedgieRouter = createTRPCRouter({
         .delete(wedgie)
         .where(eq(wedgie.id, Number(input.id)))
         .returning();
-      invalidateWedgieData();
+      invalidateWedgieData(result && [result]);
       return result;
     }),
 

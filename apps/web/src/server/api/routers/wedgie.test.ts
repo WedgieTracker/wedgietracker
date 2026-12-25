@@ -217,6 +217,20 @@ describe("wedgieRouter", () => {
       expect(invalidateWedgieData).toHaveBeenCalledOnce();
       // update doesn't touch the store
     });
+
+    it("clears the old address as well when the wedgie moves", async () => {
+      const old = { seasonName: "2024/25", number: 3 };
+      queryWedgieFindFirst.mockResolvedValueOnce(old);
+      updateReturning.mockResolvedValueOnce([{ id: 7 }]);
+      await authedCaller().update({ id: 7, data: sampleInput });
+      expect(invalidateWedgieData).toHaveBeenLastCalledWith([
+        old,
+        expect.objectContaining({
+          seasonName: sampleInput.seasonName,
+          number: sampleInput.number,
+        }),
+      ]);
+    });
   });
 
   describe("delete", () => {
