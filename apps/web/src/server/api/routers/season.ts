@@ -32,7 +32,9 @@ function leaders(list: { name: string; count: number }[]) {
 async function getCachedAllWithStats() {
   "use cache";
   cacheTag(CACHE_TAGS.WEDGIE_DATA, CACHE_TAGS.GAME_DATA);
-  cacheLife({ revalidate: 300 });
+  // A day, not five minutes: every write clears it, and the built file made from it (see
+  // lib/ready-made.ts) would otherwise be built again every five minutes it is visited.
+  cacheLife("wedgie");
 
   const seasons = await db.query.season.findMany({
     where: ne(season.name, "GEMS"),
