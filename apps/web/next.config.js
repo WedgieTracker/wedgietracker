@@ -61,6 +61,8 @@ const config = {
     const number = "(?<number>[1-9]\\d*)";
     return {
       beforeFiles: [
+        // Built as an ordinary route so it can be refreshed: see app/api/sitemap/route.ts
+        { source: "/sitemap.xml", destination: "/api/sitemap" },
         {
           source: "/all-wedgies",
           has: [
