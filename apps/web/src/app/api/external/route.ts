@@ -139,8 +139,8 @@ export async function POST(request: Request) {
   }
 
   // Nearly every update only moves the games and the totals. A new wedgie count, or a renamed game
-  // (its name is on its wedgies), changes the wedgie pages too.
-  if (newWedgieCount > 0 || renamed > 0) invalidateWedgieData();
+  // (its name is on its wedgies), changes the wedgie data too, though nothing on a wedgie's own page.
+  if (newWedgieCount > 0 || renamed > 0) invalidateWedgieData([]);
   else invalidateGameData();
 
   return NextResponse.json({ message: "Data updated successfully" });

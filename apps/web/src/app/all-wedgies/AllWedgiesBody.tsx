@@ -14,6 +14,7 @@ export function AllWedgiesBody() {
             <AllWedgiesPage />
           </Suspense>
           <ExploreFooter
+            scoreInBrowser
             className="max-w-7xl md:grid-cols-[1.15fr_1fr]"
             links={[
               { title: "Standings", url: "/standings" },
