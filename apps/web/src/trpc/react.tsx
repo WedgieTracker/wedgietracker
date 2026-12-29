@@ -4,6 +4,7 @@ import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
   loggerLink,
   httpBatchLink,
+  httpLink,
   createTRPCClient,
   splitLink,
 } from "@trpc/client";
@@ -12,8 +13,10 @@ import { useState } from "react";
 import SuperJSON from "superjson";
 import { GAME_DATA_PATHS } from "@wedgietracker/core/utils/gameDataPaths";
 
+import { readyMadeFor } from "~/lib/ready-made";
 import { type AppRouter } from "~/server/api/root";
 import { createQueryClient } from "./query-client";
+import { fetchReadyMade } from "./ready-made-fetch";
 
 let clientQueryClientSingleton: QueryClient | undefined = undefined;
 const getQueryClient = () => {
@@ -47,16 +50,22 @@ export function TRPCReactProvider(props: { children: React.ReactNode }) {
             process.env.NODE_ENV === "development" ||
             (op.direction === "down" && op.result instanceof Error),
         }),
-        // Not httpBatchStreamLink: a streamed batch sends its headers before
-        // any procedure runs, so Vercel's CDN could never cache it (see
-        // ~/server/api/cdn-cache.ts) and every visit ran the function.
-        //
-        // Two batches, so a game update clears the CDN's copy of the game
-        // numbers and never of the wedgies asked for at the same time.
+        // The lists the pages show come as files built ahead (see ~/lib/ready-made.ts).
         splitLink({
-          condition: (op) => GAME_DATA_PATHS.has(op.path),
-          true: httpBatchLink(options),
-          false: httpBatchLink(options),
+          condition: (op) =>
+            op.type === "query" && readyMadeFor(op.path, op.input) !== null,
+          true: httpLink({ ...options, fetch: fetchReadyMade }),
+          // Not httpBatchStreamLink: a streamed batch sends its headers before
+          // any procedure runs, so Vercel's CDN could never cache it (see
+          // ~/server/api/cdn-cache.ts) and every visit ran the function.
+          //
+          // Two batches, so a game update clears the CDN's copy of the game
+          // numbers and never of the wedgies asked for at the same time.
+          false: splitLink({
+            condition: (op) => GAME_DATA_PATHS.has(op.path),
+            true: httpBatchLink(options),
+            false: httpBatchLink(options),
+          }),
         }),
       ],
     });
