@@ -24,8 +24,8 @@
     "prepare": "lefthook install"
   },
   "devDependencies": {
-    "lefthook": "^2.2.4",
-    "prettier": "^3.10.1",
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1"
   },
   "packageManager": "pnpm@12.30.1"
