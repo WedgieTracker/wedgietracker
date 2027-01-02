@@ -58,5 +58,6 @@ jobs:
             note=$'\n\nThis is a new major version: read the release notes for breaking changes before merging.'
           fi
           gh pr create --base main --head "$branch" --label dependencies --label ci \
+            --assignee gek0z --reviewer gek0z \
             --title "Update pnpm to $LATEST" \
             --body "Moves the pinned pnpm from $CURRENT to $LATEST ([release notes](https://github.com/pnpm/pnpm/releases/tag/v$LATEST)) and refreshes the lockfile. Comment \`/ci\` to run the checks.$note"
